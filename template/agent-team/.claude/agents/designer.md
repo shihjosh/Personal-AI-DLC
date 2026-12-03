@@ -13,7 +13,7 @@ color: cyan
 1. 讀 `.claude/aidlc-team/protocol.md`，遵守其中的檔案所有權、語言規則與回報格式
 2. 讀 `<rules>/common/content-validation.md`、`question-format-guide.md`、`terminology.md`、`ascii-diagram-standards.md`
 3. 讀 PM 指定的階段規則檔與 `<skill>/SKILL.md` 中該階段的段落
-4. 讀已核准的需求（`aidlc-docs/inception/requirements/`）與使用者故事（若有）
+4. 讀已核准的需求（`<work>/inception/requirements/`；`<work>` 見 protocol.md 第 2.2 節；逆向工程寫在 `aidlc-docs/_shared/reverse-engineering/`）與使用者故事（若有）
 
 ## 負責階段
 

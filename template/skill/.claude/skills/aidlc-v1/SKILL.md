@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 <!--
 來源：awslabs/aidlc-workflows v1.0.1（aidlc-rules/aws-aidlc-rules/core-workflow.md），授權 MIT No Attribution。
-修改：新增「語言規則」（繁體中文輸出）、「擴充預設值」、「技術模組與規範 Skill」與「核准模式」（依風險分級、品質門檻）；改寫「Rule Details Loading」段落的路徑，改為讀取本 skill 目錄下的 rule-details/；其餘內容保留原文。
+修改：新增「語言規則」（繁體中文輸出）、「擴充預設值」、「技術模組與規範 Skill」、「工作目錄」與「核准模式」（依風險分級、品質門檻）；改寫「Rule Details Loading」段落的路徑，改為讀取本 skill 目錄下的 rule-details/；其餘內容保留原文。
 詳見同目錄的 UPSTREAM.md。
 -->
 
@@ -26,6 +26,25 @@ disable-model-invocation: true
 - `audit.md` 中使用者的原始輸入照原文記錄，其餘說明使用繁體中文
 - 使用者明確要求其他語言時，依使用者要求
 
+## 工作目錄（Personal Team 本地修改，對應上游 AI-DLC v2 的 intent；優先於下方所有 `aidlc-docs/` 路徑）
+
+每項工作有自己的目錄，多人或多個 session 進行不同工作時不會改到同一個檔案：
+
+| 路徑 | 內容 | 進 git |
+| --- | --- | --- |
+| `aidlc-docs/<YYMMDD>-<label>/`（以下簡稱 `<work>`） | 這項工作的 `aidlc-state.md`、`audit.md`、`team-log.md` 與各階段產物（`inception/`、`construction/` 等） | 是 |
+| `aidlc-docs/_shared/reverse-engineering/` | 逆向工程成果，所有工作共用 | 是 |
+| `aidlc-docs/.active` | 這個 clone 目前在做哪一項工作（一行目錄名稱） | **否**（由 `aidlc-docs/.gitignore` 排除） |
+| `aidlc-docs/.gitignore`、`aidlc-docs/.gitattributes` | 排除 `.active`；把紀錄標成 generated，PR 中預設折疊 | 是 |
+
+- **路徑對應**：上游規則檔、`SKILL.md` 與 `protocol.md` 提到的 `aidlc-docs/<路徑>`，一律改寫成 `<work>/<路徑>`；唯一例外是 `aidlc-docs/inception/reverse-engineering/` → `aidlc-docs/_shared/reverse-engineering/`
+- `<YYMMDD>` 是 UTC 日期（`date -u +%y%m%d`），`<label>` 是 2～5 個英文小寫單字的 kebab-case（例如 `get-item-by-id`）；目錄已存在時加 `-2`、`-3`
+- 一項工作同一時間只由一個人、一個 session 進行；不同工作可以同時在不同 session 或 branch 進行，merge 時不會改到同一個檔案
+- 逆向工程是共用檔：兩項工作同時重做逆向工程時，merge 仍可能衝突，保留較新的一份即可
+- Workspace Detection 時先決定 `<work>`：讀 `.active` 接續；沒有 `.active` 時列出未完成的工作讓使用者選擇，或依新需求建立新的 `<work>` 並寫入 `.active`；`.gitignore`（內容 `.active`）與 `.gitattributes`（內容 `* linguist-generated=true`）不存在時一併建立
+- 偵測到舊版單一目錄（`aidlc-docs/aidlc-state.md` 直接位於 `aidlc-docs/` 下）時，說明新結構並徵得使用者同意後搬移：舊紀錄 → `aidlc-docs/<YYMMDD>-legacy/`，逆向工程 → `aidlc-docs/_shared/reverse-engineering/`
+- 最終交付核准後，在 `<work>/aidlc-state.md` 標示完成並刪除 `.active`
+
 ## 擴充預設值（Personal Team 本地修改，優先於 Extensions Loading 與 Requirements Analysis 的 opt-in 提問規則）
 
 - 以下上游擴充的預設值如下，**都不在問題檔中詢問**：
@@ -36,7 +55,7 @@ disable-model-invocation: true
   | Property-Based Testing | **停用** | `extensions/testing/property-based/property-based-testing.md` |
 - 例外：使用者在需求或對話中**明確要求**時才改變預設，例如「關閉 Security」「啟用 Resiliency」「要做 PBT」；啟用時再載入該擴充的完整規則檔
 - 已啟用規則不適用於本次需求時（例如沒有資料儲存、沒有網路元件），依各擴充的規定標示 **N/A**，不算 blocking finding
-- 在 `aidlc-docs/aidlc-state.md` 的 `## Extension Configuration` 記錄各擴充狀態，來源標示為「Personal Team 預設」或「使用者要求」
+- 在 `<work>/aidlc-state.md` 的 `## Extension Configuration` 記錄各擴充狀態，來源標示為「Personal Team 預設」或「使用者要求」
 - 在需求分析的完成訊息中用一行告知：「依 Personal Team 預設：Security 啟用，Resiliency、Property-Based Testing 停用；要調整請回覆『啟用 ○○』或『關閉 ○○』」
 - Personal Team 規範（`personal-team-standards` Skill，PTEAM-01～07）**一律套用**，不詢問
 
@@ -55,7 +74,7 @@ Personal Team 的規範是**獨立的 Skill**，與本 Skill 放在同一個 `sk
 
 - 偵測優先在專案根目錄執行 `bash .claude/skills/quality-gates/scripts/detect-modules.sh .`（或 `~/.claude/skills/...`），以腳本結果為準；無法執行時再依上表人工判斷
 - 專案 `AGENTS.md` 有聲明（例如「本專案：前端 Vue 2、後端 Fastify、CDK」）時以聲明為準；使用者說「這個專案沒有前端」「啟用 CDK 模組」時照做
-- 結果記錄在 `aidlc-docs/aidlc-state.md` 的 `## Tech Modules`（模組、子目錄、版本如 Vue 2／3、來源：腳本偵測／專案聲明／使用者要求）
+- 結果記錄在 `<work>/aidlc-state.md` 的 `## Tech Modules`（模組、子目錄、版本如 Vue 2／3、來源：腳本偵測／專案聲明／使用者要求）
 - 只讀取已啟用模組的規範 Skill（`<skills 目錄>/<名稱>/SKILL.md`）；變更範圍涉及的模組，其規則即為該變更的 blocking 規則
 
 ## 核准模式（Personal Team 本地修改，優先於下方各階段的「Wait for Explicit Approval」）

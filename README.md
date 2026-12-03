@@ -1,6 +1,6 @@
 # Personal-AI-DLC
 
-**目前版本：v1.2.0**（規則庫：awslabs/aidlc-workflows v1.0.1）・[變更紀錄](CHANGELOG.md)
+**目前版本：v2.0.0**（規則庫：awslabs/aidlc-workflows v1.0.1）・[變更紀錄](CHANGELOG.md)
 
 Personal Team 的 **AI-DLC（AI-Driven Development Lifecycle）協作交付團隊**：在 Claude Code 中以 **PM agent 統籌 BA／設計師／開發者／審查者／QA**，從需求到交付逐階段進行，每個階段由人員核准。
 
@@ -46,7 +46,7 @@ flowchart TB
 | 角色 | 負責 | 實作 |
 | --- | --- | --- |
 | **人員** | 訂定目標，並與 PM 檢視進度；回答問題、核准每個階段 | 只和 PM 對話；問「進度」時 PM 回報目前階段、進行中的迴圈、未解問題與你下一步要做的事 |
-| **PM agent** | 指導並協調 Agent；追蹤問題解決與交付 | 主 session（`claude --agent pm`）；一次派一個角色並等待回報；未解問題記在 `team-log.md`，交付前確認沒有未解的 blocking 問題 |
+| **PM agent** | 指導並協調 Agent；追蹤問題解決與交付 | 主 session（`claude --agent pm`）；管理工作目錄（一項工作一個目錄）；一次派一個角色並等待回報；未解問題記在 `team-log.md`，交付前確認沒有未解的 blocking 問題 |
 | **BA** | 需求與驗收標準 | 需求分析、使用者故事、非功能需求 |
 | **設計師** | 使用者流程與方案設計 | 逆向工程、應用程式設計、單元拆分、功能／非功能／基礎設施設計；產出**介面規格**（路由、schema、錯誤碼）、**資料模型與 migration**、**AWS 資源變更清單** |
 | **開發者** | 程式碼與自動化測試 | 程式碼產生（先寫計畫；只有嚴格模式會停下請你核准計畫）、**測試先行**（紅燈 → 綠燈）、依回饋修正；完成時把變更存成 `changes.diff` 給審查者 |
@@ -111,7 +111,7 @@ sequenceDiagram
     actor U as 人員
     participant P as PM agent
     participant R as 負責角色（BA／設計師／開發者／審查者／QA）
-    participant D as aidlc-docs/
+    participant D as aidlc-docs/（工作目錄）
 
     P->>R: 派工（階段、前置產物、修改要求）
     R->>D: 寫入產出或問題檔
@@ -160,8 +160,8 @@ flowchart TB
     end
 
     USER(("人員"))
-    OUT["專案程式碼與測試<br/>aidlc-docs/（需求 · 設計 · 紀錄）"]
-    PR["GitHub Pull Request<br/>程式碼 + aidlc-docs 一起 review"]
+    OUT["專案程式碼與測試<br/>aidlc-docs/：一項工作一個目錄（需求 · 設計 · 紀錄）"]
+    PR["GitHub Pull Request<br/>程式碼 + 該工作的紀錄（預設折疊）"]
     GHA["GitHub Actions<br/>建置 · 測試 · cdk diff／deploy"]
     AWS[("AWS")]
 
@@ -179,7 +179,7 @@ flowchart TB
 - **流程規則庫**：PM 依 `aidlc-v1` Skill 的 AI-DLC 階段規則推進（上游 awslabs/aidlc-workflows v1.0.1 + Personal Team 本地規則）
 - **規範 Skill**：`personal-team-standards`、`backend-api-standards`、`frontend-standards`、`aws-cdk-standards`，AI-DLC 流程中由團隊角色依技術模組套用；**平常直接用 `claude` 開發時也會依情境自動載入**
 - **腳本**：`quality-gates` Skill 的 `detect-modules.sh`、`run-quality-gates.sh`，偵測與門檻結果一致、不靠模型每次推導
-- **交付**：程式碼與 `aidlc-docs/` 一起進 PR review；部署只由 GitHub Actions 透過 OIDC 執行，開發者電腦不放可部署的 AWS 憑證
+- **交付**：程式碼與該工作的紀錄（`aidlc-docs/<工作>/`，PR 中預設折疊）一起進 PR review；部署只由 GitHub Actions 透過 OIDC 執行，開發者電腦不放可部署的 AWS 憑證
 
 ## Personal Team 規則（所有角色適用）
 
@@ -201,9 +201,32 @@ flowchart TB
 
 專案有設定 [codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp)（本機程式碼知識圖譜）時，設計師、開發者、審查者會改用圖查詢（`get_architecture`、`trace_path`、`detect_changes` 等）掌握結構與影響範圍，減少逐檔讀取的 token。沒有設定就照常讀檔，不影響使用。角色只用查詢類工具，不會自行重建索引。
 
+## 工作紀錄與多人協作
+
+參考上游 AI-DLC v2 的 intent 設計：**一項工作一個目錄**，紀錄全部進 git、在 PR 中預設折疊。
+
+```
+aidlc-docs/
+├── 261203-get-item-by-id/        一項工作：aidlc-state.md、audit.md、team-log.md、inception/、construction/
+├── 261204-delete-item/           另一項工作，可以由另一個人在另一個 branch 同時進行
+├── _shared/reverse-engineering/  逆向工程成果，所有工作共用
+├── .active                       這個 clone 目前在做哪一項（不進 git）
+├── .gitignore                    排除 .active
+└── .gitattributes                標成 generated，PR 中預設折疊
+```
+
+| 情境 | 結果 |
+| --- | --- |
+| 多人在各自的 branch 做不同工作，再 merge | 不會衝突：每項工作只改自己的目錄 |
+| 一個人在不同 session 做不同工作 | 不會衝突：各自的 `aidlc-state.md`；`.active` 每個 clone 一份 |
+| 兩項工作同時重做逆向工程 | `_shared/` 可能衝突，保留較新的一份 |
+| 兩個人做**同一項**工作 | 不支援：一項工作同一時間只由一個人進行（上游 v2 以工具做 audit 分片與 Unit 認領，本範本未採用） |
+
+PM 指令：「列出工作」「切換到 ○○」「開新工作：<需求>」「這項工作完成」。舊版單一 `aidlc-docs/` 的專案，PM 會在啟動時提議搬到新結構。
+
 ## 安裝與啟動
 
-**安裝、重新安裝、更新與使用方式見 [`INSTALL.md`](INSTALL.md)**（Windows／Ubuntu 分開說明）。
+**安裝、重新安裝、更新與使用方式見 [`INSTALL.md`](INSTALL.md)**（Windows／Ubuntu 分開說明）。已有程式碼的專案先看其中的[舊專案導入](INSTALL.md#舊專案導入)。
 
 啟動（在專案目錄）：
 
@@ -251,6 +274,7 @@ $env:CLAUDE_CODE_FORK_SUBAGENT = "0"; claude --agent pm
 | 技術模組（v1.1.0） | ✅ 實測（monorepo：`apps/web` Vue 3、`apps/admin` Vue 2.7、`apps/api` Fastify、`infra` CDK）：四個子專案全部正確偵測（含 Vuex／Pinia），記錄於 `## Tech Modules`，歡迎訊息顯示偵測結果；「後台新增列表頁串接 API」判定為中風險 → 標準模式 |
 | 依風險的核准模式 | ✅ 部分實測（Fastify 專案新增 `GET /items/:id`）：PM 判定**中風險** → 標準模式，停點記錄為 ⓐ 規格與介面、ⓒ 最終交付；ⓐ 只呈現介面表（200／400／404）、需求未寫明的假設、驗收標準與範圍外缺口，並自動略過不必要的逆向工程 |
 | 品質門檻、高風險升級（migration 情境） | 🔄 已實作，待端到端實測 |
+| 工作目錄（v2.0.0，trial） | ✅ 部分實測：兩個 branch 各做一項工作後 merge 無衝突、`.active` 不進 git、`.gitattributes` 標成 generated；PM 依序開兩項工作（`261203-add-sub-function`、`261203-add-mul-function`），各自建立目錄、`.active` 正確切換、逆向工程寫在 `_shared/` 並被第二項工作沿用。🔄 待測：舊版單一目錄搬移、兩個 clone 同時進行 |
 | 擴充預設值（Security 啟用；Resiliency、PBT 停用） | ✅ 實測：`aidlc-state.md` 記錄 Security 啟用、Resiliency／PBT 停用（來源「Personal Team 預設」），無問題檔，完成訊息附調整方式；不適用的 Security 規則標示 N/A |
 
 ## 限制
@@ -259,6 +283,8 @@ $env:CLAUDE_CODE_FORK_SUBAGENT = "0"; claude --agent pm
 - 權限關卡只涵蓋檔案編輯工具與列出的指令；`deny` 只比對指令文字，不是安全邊界（例如換個寫法就可能繞過），真正的防線是**本機不放可部署的 AWS 憑證**。`bypassPermissions` 模式下關卡無效，不要使用
 - 高風險路徑是通用預設；專案的 migration 或 IaC 放在其他位置時，請在專案的 `.claude/settings.json` 補上對應路徑
 - 每次交接都會重新讀取資料，token 用量高於單一 agent
+- 一項工作同一時間只能由一個人、一個 session 進行；上游 v2 的 audit 依 clone 分片與 Unit 認領需要工具支援，未採用
+- 工作目錄的路徑對應靠本地規則要求模型遵守（上游規則檔仍寫 `aidlc-docs/...`），偶爾寫錯位置時請 PM 搬移
 - 腳本免確認執行（`quality-gates`、`date`）需要專案已接受信任對話框；未信任時 PM 改用人工判斷技術模組，QA 跑門檻會逐次要求確認
 
 ## 目錄結構

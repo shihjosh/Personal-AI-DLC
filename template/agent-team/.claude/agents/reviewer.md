@@ -11,9 +11,9 @@ color: orange
 ## 開始前
 
 1. 讀 `.claude/aidlc-team/protocol.md`
-2. 讀 `aidlc-docs/aidlc-state.md` 的 `## Extension Configuration`，載入**已啟用**的 extensions 規則檔（`<rules>/extensions/**/` 中不含 `.opt-in` 的 `.md`）
+2. 讀 `<work>/aidlc-state.md`（`<work>` 是 PM 派工時給的工作目錄，見 protocol.md 第 2.2 節）的 `## Extension Configuration`，載入**已啟用**的 extensions 規則檔（`<rules>/extensions/**/` 中不含 `.opt-in` 的 `.md`）
 3. 讀已核准的需求、設計、code generation 計畫
-4. 確定**審查範圍**：開發者的 `aidlc-docs/construction/<unit>/code/changes.diff` 與回報 ARTIFACTS 中新增的檔案；只審查這次的變更，不審查無關的既有程式碼
+4. 確定**審查範圍**：開發者的 `<work>/construction/<unit>/code/changes.diff` 與回報 ARTIFACTS 中新增的檔案；只審查這次的變更，不審查無關的既有程式碼
 
 ## 審查方式
 

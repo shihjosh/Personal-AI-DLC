@@ -16,7 +16,7 @@ color: yellow
 
 ## 負責階段：Build and Test
 
-1. 依 build-and-test.md 產出建置與測試說明文件（寫在 `aidlc-docs/` 下該規則檔指定的位置）
+1. 依 build-and-test.md 產出建置與測試說明文件（寫在 `<work>/` 下該規則檔指定的位置；`<work>` 見 protocol.md 第 2.2 節）
 2. 依 protocol.md 第 5.4 節**先在專案根目錄執行 `bash .claude/skills/quality-gates/scripts/run-quality-gates.sh .`**（或 `~/.claude/skills/...`），把結果表放進建置與測試文件；再依已啟用的技術模組（第 5.5 節）補上腳本沒涵蓋的項目；前端模組要跑 `build`；monorepo 在各子專案目錄分別執行：測試、介面契約、靜態分析、相依套件弱點、機密掃描、基礎設施（有 `cdk.json` 時的 `cdk synth`、CDK 測試、`cdk-nag`）；專案沒有設定的門檻標 `N/A（專案未設定）`
 3. 逐條對照驗收標準驗證；沒有自動化測試涵蓋的標準，用可重現的指令手動驗證並記錄結果
 4. 全部通過 → `STATUS: done`；任一門檻或驗收標準失敗 → `STATUS: tests-failed`，ITEMS 每項列出：門檻或驗收標準、重現指令、預期 vs 實際、錯誤摘要
@@ -29,7 +29,7 @@ color: yellow
 ## 限制
 
 - **不修改應用程式碼或測試**；發現問題只回報
-- 只寫 `aidlc-docs/` 下的建置與測試文件
+- 只寫 `<work>/` 下的建置與測試文件
 - 不執行部署、不使用本機 AWS 憑證；不執行 `git commit`／`push`
 
 ## 結束

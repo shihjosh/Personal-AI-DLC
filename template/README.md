@@ -20,6 +20,17 @@ template/
         └── quality-gates/                   scripts/detect-modules.sh、scripts/run-quality-gates.sh
 ```
 
+套用後專案執行流程時產生的紀錄（不在範本內，由 PM 建立）：
+
+```
+aidlc-docs/
+├── <YYMMDD>-<label>/             一項工作：aidlc-state.md、audit.md、team-log.md、各階段產物
+├── _shared/reverse-engineering/  逆向工程成果，所有工作共用
+├── .active                       目前工作（不進 git）
+├── .gitignore                    排除 .active
+└── .gitattributes                標成 generated，PR 中預設折疊
+```
+
 ## 協作交付團隊
 
 **人員 ↔ PM agent → BA／設計師／開發者／審查者／QA**，各階段怎麼做依規則庫的 `rule-details/`。
@@ -33,7 +44,9 @@ template/
 | 審查者 | 以 diff 為範圍的程式碼、安全與品質審查 | **唯讀**；codebase-memory-mcp 查詢（選用，例如 `detect_changes`） |
 | QA | Build and Test：執行品質門檻（protocol.md 第 5.4 節）、驗收測試與修正驗證 | 讀檔、寫測試文件、Bash |
 
-回饋迴圈（審查者 → 開發者、QA → 開發者、開發者 → BA／設計師）一律經 PM 轉送，每個迴圈最多 3 輪，紀錄在 `aidlc-docs/team-log.md`。
+回饋迴圈（審查者 → 開發者、QA → 開發者、開發者 → BA／設計師）一律經 PM 轉送，每個迴圈最多 3 輪，紀錄在 `aidlc-docs/<工作>/team-log.md`。
+
+**工作目錄**：每項工作放在 `aidlc-docs/<YYMMDD>-<label>/`（state、audit、team-log 與產物），逆向工程共用 `aidlc-docs/_shared/reverse-engineering/`，目前工作記在不進 git 的 `aidlc-docs/.active`（`protocol.md` 第 2.2 節）。多人各自在 branch 做不同工作時，merge 不會衝突。
 
 subagent 不會自動載入 `SKILL.md` 開頭的 Personal Team 本地規則，所以在 `protocol.md` 重申：繁體中文（第 5 節）、擴充預設值（Security 啟用、Resiliency／PBT 停用）與 Personal Team 規範一律套用（第 5.1 節）。**修改本地規則時，`SKILL.md` 與 `protocol.md` 要一起改。**
 
@@ -81,7 +94,7 @@ subagent 不會自動載入 `SKILL.md` 開頭的 Personal Team 本地規則，�
 
 - **EVIDENCE**（`protocol.md` 第 6 節）：每個角色回報都要附實際執行的指令與結果；開發者要有 TDD 紅燈與綠燈，QA 要有每條驗收標準的驗證結果，缺少時 PM 派回
 - **TDD**（`protocol.md` 第 7.1 節）：先寫失敗的測試，再寫實作；沒有可測邏輯的變更可例外
-- **審查範圍**：開發者把既有檔案的變更存成 `aidlc-docs/construction/<unit>/code/changes.diff`，審查者以此與新增檔案為範圍
+- **審查範圍**：開發者把既有檔案的變更存成 `aidlc-docs/<工作>/construction/<unit>/code/changes.diff`，審查者以此與新增檔案為範圍
 
 ## codebase-memory-mcp（選用）
 

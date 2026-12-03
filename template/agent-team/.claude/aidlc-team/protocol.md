@@ -35,7 +35,7 @@ Personal Team 規範是獨立的 Skill，放在 `<skills>/` 下：`personal-team
 - `personal-team-standards` Skill（PTEAM-01～07，一律適用；BA／設計師／開發者／審查者／QA 已在 `skills:` 預先載入，PM 讀 `<skills>/personal-team-standards/SKILL.md`）
 - `<skill>` 中與自己負責階段相關的段落（各階段的執行條件與步驟）
 
-已啟用的 extensions（見 `aidlc-docs/aidlc-state.md` 的 `## Extension Configuration`）對所有角色都是硬性規則。
+已啟用的 extensions（見 `<work>/aidlc-state.md` 的 `## Extension Configuration`）對所有角色都是硬性規則。
 
 ## 2.1 程式碼查詢工具（選用：codebase-memory-mcp）
 
@@ -51,6 +51,23 @@ Personal Team 規範是獨立的 Skill，放在 `<skills>/` 下：`personal-team
 
 - 只使用查詢類工具；**不呼叫** `index_repository`、`delete_project`、`manage_adr` 等會改變索引的工具（需要重建索引時由 PM 請使用者決定）
 - 查詢結果只是線索；要判定 blocking 或修改程式碼前，仍要用 Read 確認實際內容
+
+## 2.2 工作目錄（一項工作一個目錄，同 v1 Skill 本地規則）
+
+參考上游 AI-DLC v2 的 intent：每項工作有自己的目錄，多人在各自的 branch 進行不同工作時，不會改到同一個檔案。
+
+| 路徑 | 內容 | 進 git |
+| --- | --- | --- |
+| `aidlc-docs/<YYMMDD>-<label>/`（以下簡稱 `<work>`） | 這項工作的 `aidlc-state.md`、`audit.md`、`team-log.md` 與各階段產物（`inception/`、`construction/` 等） | 是 |
+| `aidlc-docs/_shared/reverse-engineering/` | 逆向工程成果，所有工作共用 | 是 |
+| `aidlc-docs/.active` | 這個 clone 目前在做哪一項工作（一行目錄名稱） | **否**（由 `aidlc-docs/.gitignore` 排除） |
+| `aidlc-docs/.gitignore`、`aidlc-docs/.gitattributes` | 排除 `.active`；把紀錄標成 generated，PR 中預設折疊 | 是 |
+
+- **路徑對應**：上游規則檔、`SKILL.md` 與 `protocol.md` 提到的 `aidlc-docs/<路徑>`，一律改寫成 `<work>/<路徑>`；唯一例外是 `aidlc-docs/inception/reverse-engineering/` → `aidlc-docs/_shared/reverse-engineering/`
+- `<YYMMDD>` 是 UTC 日期（`date -u +%y%m%d`），`<label>` 是 2～5 個英文小寫單字的 kebab-case（例如 `get-item-by-id`）；目錄已存在時加 `-2`、`-3`
+- 一項工作同一時間只由一個人、一個 session 進行；不同工作可以同時在不同 session 或 branch 進行，merge 時不會改到同一個檔案
+- 逆向工程是共用檔：兩項工作同時重做逆向工程時，merge 仍可能衝突，保留較新的一份即可
+- 由 PM 決定目前的 `<work>`，派工時在 prompt 寫明完整路徑；其他角色只在 PM 給的 `<work>` 內寫入，逆向工程只由設計師寫入 `_shared/`
 
 ## 3. 階段負責人
 
@@ -76,10 +93,12 @@ Personal Team 規範是獨立的 Skill，放在 `<skills>/` 下：`personal-team
 
 | 檔案 | 誰可以寫 |
 | --- | --- |
-| `aidlc-docs/aidlc-state.md` | **只有 PM** |
-| `aidlc-docs/audit.md` | **只有 PM** |
-| `aidlc-docs/team-log.md`（派工與回饋紀錄） | **只有 PM** |
-| 自己負責階段的 `aidlc-docs/` 產物 | 該階段負責角色 |
+| `<work>/aidlc-state.md` | **只有 PM** |
+| `<work>/audit.md` | **只有 PM** |
+| `<work>/team-log.md`（派工與回饋紀錄） | **只有 PM** |
+| `aidlc-docs/.active`、`aidlc-docs/.gitignore`、`aidlc-docs/.gitattributes` | **只有 PM** |
+| 自己負責階段的 `<work>/` 產物 | 該階段負責角色 |
+| `aidlc-docs/_shared/reverse-engineering/` | 設計師 |
 | 應用程式碼與測試（`aidlc-docs/` 以外） | **只有開發者** |
 | 審查者 | 不寫任何檔案，只回報 |
 
@@ -96,7 +115,7 @@ Personal Team 規範是獨立的 Skill，放在 `<skills>/` 下：`personal-team
 ## 5.1 擴充預設值（同 v1 Skill 本地規則，subagent 不會自動載入 Skill，故在此重申）
 
 - 預設：**Security 啟用**，Resiliency、Property-Based Testing **停用**；三者都**不在問題檔中詢問**，只有使用者明確要求（由 PM 轉達）時才改變
-- 依 `aidlc-docs/aidlc-state.md` 的 `## Extension Configuration` 判斷哪些擴充已啟用；已啟用擴充的完整規則檔，各角色在自己負責的階段都要讀取並遵守：
+- 依 `<work>/aidlc-state.md` 的 `## Extension Configuration` 判斷哪些擴充已啟用；已啟用擴充的完整規則檔，各角色在自己負責的階段都要讀取並遵守：
   - Security：`<rules>/extensions/security/baseline/security-baseline.md`
   - Resiliency（啟用時）：`<rules>/extensions/resiliency/baseline/resiliency-baseline.md`
   - Property-Based Testing（啟用時）：`<rules>/extensions/testing/property-based/property-based-testing.md`
@@ -224,7 +243,7 @@ Personal Team 規範是獨立的 Skill，放在 `<skills>/` 下：`personal-team
 | 開發者 → BA / 設計師 | `question-for-ba` / `question-for-designer` | 派給對應角色釐清或調整；涉及需求或設計變更時先請使用者核准 |
 
 - 同一迴圈最多 **3 輪**；第 3 輪仍未通過，PM 停下並請使用者決定
-- 每一輪都記到 `aidlc-docs/team-log.md`
+- 每一輪都記到 `<work>/team-log.md`
 
 ## 7.1 測試先行（TDD）
 

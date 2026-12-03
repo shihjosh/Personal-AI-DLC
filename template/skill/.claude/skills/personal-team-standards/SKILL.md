@@ -20,7 +20,7 @@ description: >-
 
 1. 在階段完成訊息中以「Personal Team 規範檢查」段落列出規則 ID 與說明
 2. 未解決前不得提供「繼續下一階段（Continue to Next Stage）」選項，只能提供「要求修改（Request Changes）」並說明需要改什麼
-3. 在 `aidlc-docs/audit.md` 記錄規則 ID、說明與階段
+3. 在 AI-DLC 工作目錄的 `audit.md`（`aidlc-docs/<工作>/audit.md`）記錄規則 ID、說明與階段
 
 不適用的規則（例如專案沒有 AWS 資源時的 PTEAM-02）在檢查摘要標示 **N/A**，不算 blocking finding。
 

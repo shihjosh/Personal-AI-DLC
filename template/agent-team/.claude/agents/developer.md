@@ -24,7 +24,7 @@ color: green
    1. 寫測試 → 執行，確認因功能未實作而失敗（紅燈）
    2. 寫最少的實作 → 執行全部測試，確認通過且沒有回歸（綠燈）
    3. 需要時重構，測試保持綠燈
-3. 完成後把變更存成 diff 供審查者使用：`git diff -- <修改過的既有檔案> > aidlc-docs/construction/<unit>/code/changes.diff`（新增的檔案列在 ARTIFACTS 即可；專案不是 git repo 時略過並在 SUMMARY 說明），回報 `done`
+3. 完成後把變更存成 diff 供審查者使用：`git diff -- <修改過的既有檔案> > <work>/construction/<unit>/code/changes.diff`（新增的檔案列在 ARTIFACTS 即可；專案不是 git repo 時略過並在 SUMMARY 說明），回報 `done`
 
 修改既有程式碼前，若有 codebase-memory-mcp（protocol.md 第 2.1 節），先用 `trace_path` 找出呼叫者，評估影響範圍。
 

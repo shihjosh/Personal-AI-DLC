@@ -12,6 +12,23 @@ Personal-AI-DLC 的版本紀錄。版本號存在 `template/agent-team/.claude/a
 
 每個修改 `template/` 的 PR 都要：更新 `VERSION`、在本檔最上方新增版本段落。合併後建立 git tag（`v<版本>`）。
 
+## [2.0.0] - 2026-12-03
+
+參考上游 AI-DLC v2 的 intent：`aidlc-docs/` 改為**一項工作一個目錄**，多人在各自的 branch 進行不同工作時 merge 不會衝突。紀錄結構改變，所以升 MAJOR。
+
+### 升級
+
+- 依 `INSTALL.md` 重新安裝；不需要再把 `aidlc-docs/` 改名備份
+- 舊的單一 `aidlc-docs/`：PM 啟動時會提議搬移（舊紀錄 → `aidlc-docs/<YYMMDD>-legacy/`，逆向工程 → `aidlc-docs/_shared/reverse-engineering/`），同意即可
+
+### 工作目錄
+
+- 每項工作放在 `aidlc-docs/<YYMMDD>-<label>/`：`aidlc-state.md`、`audit.md`、`team-log.md` 與各階段產物；上游規則中的 `aidlc-docs/` 路徑一律對應到此目錄
+- 逆向工程改放 `aidlc-docs/_shared/reverse-engineering/`，所有工作共用
+- 目前工作記在 `aidlc-docs/.active`（不進 git）；PM 建立 `aidlc-docs/.gitignore` 與 `aidlc-docs/.gitattributes`（紀錄在 PR 中預設折疊）
+- PM 新增指令：「列出工作」「切換到 ○○」「開新工作：<需求>」「這項工作完成」；有進行中的工作時收到無關的新需求，先問要開新工作還是併入
+- 未採用上游 v2 的 audit 依 clone 分片與 Unit 認領（需要工具支援）；一項工作同一時間只由一個人進行
+
 ## [1.2.0] - 2026-11-26
 
 依 Anthropic「Don't Build Agents, Build Skills」的做法：知識放進可組合、可重用的 Skill，重複性工作交給腳本。舊專案依 `INSTALL.md` 重新安裝（要刪除的範本檔案清單已更新）；`settings.json` 不會被覆蓋，沒有自訂過就先刪除再套用，有自訂就手動合併 `allow`／`ask`／`deny`。

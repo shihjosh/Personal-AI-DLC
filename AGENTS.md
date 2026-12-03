@@ -30,6 +30,7 @@
 - **規範一律做成獨立的 Skill**（`template/skill/.claude/skills/<名稱>-standards/SKILL.md`），寫好 `description` 讓平常開發也能自動載入；不要把規範放進 `aidlc-v1/rule-details/`。新增技術模組時同步更新 `quality-gates/scripts/detect-modules.sh`、`quality-gates/SKILL.md`、`aidlc-v1/SKILL.md` 的「技術模組與規範 Skill」與 `protocol.md` 第 5.5 節的對照表
 - 可以用腳本穩定完成的工作（偵測、檢查、執行門檻）放進 Skill 的 `scripts/`，不要讓模型每次重新推導
 - `template/skill/.claude/settings.json`：權限關卡。`ask` 只列**高風險路徑**（migration、SQL、IaC、workflow、auth、`.env`），一般程式碼交給品質門檻；`deny` 禁止本機部署與強制推送。不要把 `.md` 加入 `ask`（`aidlc-docs/` 需要自由寫入）
+- AI-DLC 紀錄採**一項工作一個目錄**（`aidlc-docs/<YYMMDD>-<label>/`，見 `protocol.md` 第 2.2 節）：修改角色或本地規則時，紀錄與產物路徑寫成 `<work>/...`，逆向工程寫 `aidlc-docs/_shared/reverse-engineering/`，不要寫回單一的 `aidlc-docs/`
 - `template/agent-team/.claude/`：協作交付團隊（PM + BA／設計師／開發者／審查者／QA subagents），角色規則依賴 v1 Skill；共用協定放 `aidlc-team/protocol.md`，不放進 `agents/`
 - 根目錄的 `.claude/`、`aidlc-docs/` 只會出現在 `trial/*` branch，不要 merge 進 `main`
 - `template/agent-team/.claude/aidlc-team/prompts.md` 是使用者的操作提示詞速查表：新增或修改使用者可以下的指令、可調整的設定（模式、預設值、開關）時，必須同步更新這份文件與 `pm.md` 的「使用者可以下的指令」
