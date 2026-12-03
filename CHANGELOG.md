@@ -12,9 +12,17 @@ Personal-AI-DLC 的版本紀錄。版本號存在 `template/agent-team/.claude/a
 
 每個修改 `template/` 的 PR 都要：更新 `VERSION`、在本檔最上方新增版本段落。合併後建立 git tag（`v<版本>`）。
 
-## [2.0.0] - 2026-12-03
+## [1.3.1] - 2026-12-03
 
-參考上游 AI-DLC v2 的 intent：`aidlc-docs/` 改為**一項工作一個目錄**，多人在各自的 branch 進行不同工作時 merge 不會衝突。紀錄結構改變，所以升 MAJOR。
+與 superpowers 交替使用：用 `claude` 走 superpowers、用 `claude --agent pm` 走 AI-DLC。只影響同時裝了 superpowers 等流程 plugin 的情況，依 `INSTALL.md` 重新安裝即可。
+
+- `pm.md` 新增「與 superpowers 等流程 plugin 共存」：PM session 不使用 superpowers 的流程 Skill（brainstorming、writing-plans、executing-plans 等），照 AI-DLC 派工；規範 Skill 照常使用；superpowers 的設計文件可當需求輸入
+- `protocol.md` 第 1 節：本協定優先於 plugin 的流程 Skill
+- `INSTALL.md` 新增「與 superpowers 交替使用」；`README.md` 安裝與啟動補一行說明
+
+## [1.3.0] - 2026-12-03
+
+參考上游 AI-DLC v2 的 intent：`aidlc-docs/` 改為**一項工作一個目錄**，多人在各自的 branch 進行不同工作時 merge 不會衝突。紀錄結構改變，但 PM 會在啟動時提議搬移舊紀錄，已套用的專案不需要手動調整，所以列為 MINOR。
 
 ### 升級
 
@@ -28,6 +36,12 @@ Personal-AI-DLC 的版本紀錄。版本號存在 `template/agent-team/.claude/a
 - 目前工作記在 `aidlc-docs/.active`（不進 git）；PM 建立 `aidlc-docs/.gitignore` 與 `aidlc-docs/.gitattributes`（紀錄在 PR 中預設折疊）
 - PM 新增指令：「列出工作」「切換到 ○○」「開新工作：<需求>」「這項工作完成」；有進行中的工作時收到無關的新需求，先問要開新工作還是併入
 - 未採用上游 v2 的 audit 依 clone 分片與 Unit 認領（需要工具支援）；一項工作同一時間只由一個人進行
+
+### 文件
+
+- `INSTALL.md` 新增「舊專案導入」：先跑品質門檻確認基準、專案 `AGENTS.md` 設定、第一個需求與逆向工程、紀錄保存方式
+- `INSTALL.md` 說明啟動指令（`claude --agent pm`、`CLAUDE_CODE_FORK_SUBAGENT=0`）的意思
+- `README.md` 新增「工作紀錄與多人協作」
 
 ## [1.2.0] - 2026-11-26
 

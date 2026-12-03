@@ -15,6 +15,7 @@
 - **只有 PM 和使用者對話**。其他角色是 subagent，不能等待使用者回答
 - 角色之間**不直接溝通**，所有回饋都回報給 PM，由 PM 轉派
 - 需要使用者回答時：角色寫好問題檔（`[Answer]:` 格式），回報 `STATUS: needs-user-input`，由 PM 請使用者作答後再派回同一角色
+- 本協定優先於 superpowers 等 plugin 的流程 Skill（brainstorming、writing-plans、executing-plans 等）：被派工時依本協定與 PM 的指示完成自己的階段；規範 Skill 照常使用
 
 ## 2. 規則檔位置
 

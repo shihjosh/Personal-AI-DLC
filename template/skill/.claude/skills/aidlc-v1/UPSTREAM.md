@@ -20,7 +20,7 @@
 7. Personal Team 規範（PTEAM-01～07）放在獨立的 `personal-team-standards` Skill（v1.2.0 起；先前放在 `rule-details/extensions/personal-team/`），由本地規則要求一律套用
 8. 技術模組規範放在獨立的 `backend-api-standards`、`frontend-standards`、`aws-cdk-standards` Skill（v1.2.0 起），由「技術模組與規範 Skill」依 `quality-gates` Skill 的 `detect-modules.sh` 偵測結果啟用；`rule-details/` 只剩上游原文
 9. 範本另附 `template/skill/.claude/settings.json`（不屬於本 Skill，見 template/README.md）：`ask` 只擋高風險路徑（migration、SQL、IaC、workflow、auth、`.env`）；`deny` 禁止本機部署與強制推送；`allow` 讓 `quality-gates` 腳本與 `date` 免確認
-10. 在主流程前加上「工作目錄」（v2.0.0 起，參考上游 AI-DLC v2 的 intent）：每項工作放在 `aidlc-docs/<YYMMDD>-<label>/`，上游規則中的 `aidlc-docs/` 路徑一律對應到該目錄；逆向工程改放 `aidlc-docs/_shared/reverse-engineering/`；目前工作記在不進 git 的 `aidlc-docs/.active`。上游 v2 的 audit 依 clone 分片與 Unit 認領需要工具支援，未採用
+10. 在主流程前加上「工作目錄」（v1.3.0 起，參考上游 AI-DLC v2 的 intent）：每項工作放在 `aidlc-docs/<YYMMDD>-<label>/`，上游規則中的 `aidlc-docs/` 路徑一律對應到該目錄；逆向工程改放 `aidlc-docs/_shared/reverse-engineering/`；目前工作記在不進 git 的 `aidlc-docs/.active`。上游 v2 的 audit 依 clone 分片與 Unit 認領需要工具支援，未採用
 
 ## 限制
 

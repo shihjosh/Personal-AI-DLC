@@ -1,6 +1,6 @@
 # Personal-AI-DLC
 
-**目前版本：v2.0.0**（規則庫：awslabs/aidlc-workflows v1.0.1）・[變更紀錄](CHANGELOG.md)
+**目前版本：v1.3.1**（規則庫：awslabs/aidlc-workflows v1.0.1）・[變更紀錄](CHANGELOG.md)
 
 Personal Team 的 **AI-DLC（AI-Driven Development Lifecycle）協作交付團隊**：在 Claude Code 中以 **PM agent 統籌 BA／設計師／開發者／審查者／QA**，從需求到交付逐階段進行，每個階段由人員核准。
 
@@ -241,6 +241,7 @@ $env:CLAUDE_CODE_FORK_SUBAGENT = "0"; claude --agent pm
 ```
 
 - **每個專案第一次啟動時接受「信任這個資料夾」對話框**：之後 `settings.json` 的 `allow` 才會生效，偵測與品質門檻腳本才能免確認執行
+- **與 superpowers 交替使用**：用 superpowers 時直接 `claude`，用 AI-DLC 時 `claude --agent pm`；PM 不會使用 superpowers 的流程 Skill（見 `INSTALL.md`）
 - **平常開發也適用規範**：規範 Skill 套用到專案後，直接用 `claude`（不經 PM）開發時也會自動載入；想讓所有專案都適用，把規範 Skill 複製到 `~/.claude/skills/`（見 `INSTALL.md`）
 - 可以對 PM 說的話與可調整的設定：[操作提示詞速查表](template/agent-team/.claude/aidlc-team/prompts.md)
 
@@ -274,7 +275,8 @@ $env:CLAUDE_CODE_FORK_SUBAGENT = "0"; claude --agent pm
 | 技術模組（v1.1.0） | ✅ 實測（monorepo：`apps/web` Vue 3、`apps/admin` Vue 2.7、`apps/api` Fastify、`infra` CDK）：四個子專案全部正確偵測（含 Vuex／Pinia），記錄於 `## Tech Modules`，歡迎訊息顯示偵測結果；「後台新增列表頁串接 API」判定為中風險 → 標準模式 |
 | 依風險的核准模式 | ✅ 部分實測（Fastify 專案新增 `GET /items/:id`）：PM 判定**中風險** → 標準模式，停點記錄為 ⓐ 規格與介面、ⓒ 最終交付；ⓐ 只呈現介面表（200／400／404）、需求未寫明的假設、驗收標準與範圍外缺口，並自動略過不必要的逆向工程 |
 | 品質門檻、高風險升級（migration 情境） | 🔄 已實作，待端到端實測 |
-| 工作目錄（v2.0.0，trial） | ✅ 部分實測：兩個 branch 各做一項工作後 merge 無衝突、`.active` 不進 git、`.gitattributes` 標成 generated；PM 依序開兩項工作（`261203-add-sub-function`、`261203-add-mul-function`），各自建立目錄、`.active` 正確切換、逆向工程寫在 `_shared/` 並被第二項工作沿用。🔄 待測：舊版單一目錄搬移、兩個 clone 同時進行 |
+| 與 superpowers 共存（v1.3.1） | 🔄 已加規則（PM 不使用 superpowers 的流程 Skill），待在裝有 superpowers 的環境用 `claude --agent pm` 實測 |
+| 工作目錄（v1.3.0） | ✅ 部分實測：兩個 branch 各做一項工作後 merge 無衝突、`.active` 不進 git、`.gitattributes` 標成 generated；PM 依序開兩項工作（`261203-add-sub-function`、`261203-add-mul-function`），各自建立目錄、`.active` 正確切換、逆向工程寫在 `_shared/` 並被第二項工作沿用。🔄 待測：舊版單一目錄搬移、兩個 clone 同時進行 |
 | 擴充預設值（Security 啟用；Resiliency、PBT 停用） | ✅ 實測：`aidlc-state.md` 記錄 Security 啟用、Resiliency／PBT 停用（來源「Personal Team 預設」），無問題檔，完成訊息附調整方式；不適用的 Security 規則標示 N/A |
 
 ## 限制

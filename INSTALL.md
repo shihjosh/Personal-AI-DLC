@@ -202,7 +202,7 @@ migration 或 IaC 不在 `migrations/`、`infra/`、`cdk/` 等預設路徑時，
 - 每項工作有自己的目錄 `aidlc-docs/<YYMMDD>-<label>/`，逆向工程在 `aidlc-docs/_shared/`，全部 commit 進 git；PR 中預設折疊（`aidlc-docs/.gitattributes`）
 - `aidlc-docs/.active`（目前在做哪一項）不進 git，PM 會建立 `aidlc-docs/.gitignore` 排除它
 - 開始新的一項工作：對 PM 說「開新工作：<需求>」，不需要改名備份
-- 從 v1.x 升級：舊的單一 `aidlc-docs/` 會在 PM 啟動時提議搬到 `aidlc-docs/<日期>-legacy/` 與 `_shared/`，同意即可
+- 從 v1.2.0 以前升級：舊的單一 `aidlc-docs/` 會在 PM 啟動時提議搬到 `aidlc-docs/<日期>-legacy/` 與 `_shared/`，同意即可
 
 ## 平常開發也套用規範（選擇性）
 
@@ -225,6 +225,22 @@ $src = "C:\src\Personal-AI-DLC\template\skill\.claude\skills"
 New-Item -ItemType Directory -Force "$env:USERPROFILE\.claude\skills" | Out-Null
 "personal-team-standards","backend-api-standards","frontend-standards","aws-cdk-standards","quality-gates" | ForEach-Object { Copy-Item -Recurse -Force "$src\$_" "$env:USERPROFILE\.claude\skills\" }
 ```
+
+## 與 superpowers 交替使用
+
+兩者用啟動方式區分，可以在同一個專案交替使用：
+
+| 想用 | 啟動 | 說明 |
+| --- | --- | --- |
+| superpowers（快速完成、debug、探索） | `claude` | `aidlc-v1` 只有輸入 `/aidlc-v1` 才會啟動，PM 與角色不會出現；規範 Skill 與權限關卡照常生效 |
+| AI-DLC（API 契約、migration、IAM 等高風險或要留紀錄的變更） | `claude --agent pm`（加上 `CLAUDE_CODE_FORK_SUBAGENT=0`） | superpowers 仍會載入（plugin 是使用者層級），PM 依 `pm.md` 規則不使用它的流程 Skill，照 AI-DLC 派工 |
+
+- 兩邊的檔案不重疊：superpowers 寫 `docs/superpowers/`、`.worktrees/`，AI-DLC 寫 `aidlc-docs/`
+- 不要在同一個 session 混用兩套流程
+- AI-DLC 有未完成的工作時改用 superpowers，下次啟動 PM 會依 `aidlc-docs/.active` 接續那項工作；不要接續就說「開新工作：<需求>」或「這項工作完成」
+- 用 superpowers 大幅修改程式碼後再用 AI-DLC：跟 PM 說「程式碼有大改，先更新逆向工程」
+- 想讓 AI-DLC 接手 superpowers 的設計：需求附上路徑，例如「依 `docs/superpowers/specs/xxx-design.md` 實作」
+- 用 PM 時如果它開始 brainstorming 或寫 superpowers 計畫，而不是派 BA：說「照 AI-DLC 流程派工」，並回報這個情況
 
 ## 常見問題
 
