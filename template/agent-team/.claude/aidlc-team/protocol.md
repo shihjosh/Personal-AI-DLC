@@ -212,13 +212,14 @@ Personal Team 規範是獨立的 Skill，放在 `<skills>/` 下：`personal-team
 - EVIDENCE:
   - <實際執行的指令與結果摘要，例如 `node --test` → 5 pass / 0 fail；或審查範圍、使用的查詢工具>
 - ITEMS:
-  - <問題清單、審查發現或失敗測試；每項一行，含檔案路徑:行號與嚴重度（blocking / non-blocking）>
+  - <問題清單、審查發現或失敗測試；每項一行，含檔案路徑:行號與嚴重度（blocking / non-blocking / existing）>
 ```
 
 - `needs-user-input`：問題檔路徑列在 ARTIFACTS
 - `changes-requested`（審查者）：ITEMS 只要有一項 `blocking` 就要回這個狀態
 - `tests-failed`（QA）：ITEMS 列出失敗的測試、重現指令與錯誤摘要
 - `question-for-*`（開發者）：ITEMS 列出要釐清的問題
+- `existing`：範圍外的既有問題（第 8 節），不影響 STATUS，不會讓審查者回 `changes-requested` 或 QA 回 `tests-failed`
 
 ### EVIDENCE（完成前要有證據）
 
@@ -259,15 +260,25 @@ Personal Team 規範是獨立的 Skill，放在 `<skills>/` 下：`personal-team
 - 例外：沒有可測邏輯的變更（純設定、文件、IaC 接線等）可不走紅燈，在計畫中寫明理由；人員也可以說「這次不用 TDD」
 - 紅燈與綠燈的指令與結果都要寫進 EVIDENCE
 
-## 8. 任務顆粒度與小型變更
+## 8. 單元切分與範圍控制
 
-**單元越小，審查越輕鬆。** PM 在 Workflow Planning（必要時經 Units Generation）把工作切成小單元：
+**單元是「一起交付、一起回滾」的變更批次，越少越好。** 每多一個單元，就多跑一輪 開發者 → 審查者 → QA；切太細只會增加交接與等待，不會讓審查更輕鬆。PM 在 Workflow Planning 決定要不要跑 Units Generation，設計師在 Units Generation 依下列規則切分：
 
-- 一個單元只處理一件事：**一個 endpoint、一個 migration，或一個 stack 中一組相關資源**
-- 目標每個單元變更約 300 行以內；超過時說明理由或再切分
-- 順序：**CDK 資源 → DB migration → 後端 API → 前端**，方便分開回滾；同一單元不要同時改有狀態資源與大量 API 程式碼，也不要同時改後端與前端
-- monorepo 依子目錄切分單元，每個單元只動一個子專案
+- **預設 1 個單元**。不依 FR、NFR、user story 或 endpoint 一對一切分：同一功能的多個 endpoint、測試與文件放在同一個單元
+- **只有部署或回滾邊界不同時才切分**：
+  - 有狀態資源（DB migration、資料表、S3、RDS 等）需要先上線，程式碼再跟上
+  - monorepo 中各自部署的子專案（例如後端與前端分開部署）
+  - 單元預估變更超過約 1,000 行，且能依部署批次再拆開
+- 切分後的順序：**CDK 資源 → DB migration → 後端 API → 前端**；同一單元不要同時改有狀態資源與大量 API 程式碼
+- **上限 5 個單元**：超過時在 `unit-of-work.md` 說明理由，PM 停下請使用者同意（任何核准模式都停）
+- 每個單元在 `unit-of-work.md` 標明 Construction 要執行的階段；純設定、純刪除、相依套件升級等單元只跑 Code Generation → 審查者 → QA，略過 Functional Design、NFR、Infrastructure Design
 - 每個單元獨立走完 開發者 → 審查者 → QA；最終交付逐單元列出摘要
+
+**範圍控制**：
+
+- 範圍以使用者的需求為準。角色發現範圍外的既有問題（例如既有資源不符合 Security Baseline、既有漏洞、既有 lint 錯誤），在回報的 ITEMS 標為 `existing`，**不納入本次範圍、不算 blocking**；PM 彙整到 `<work>/team-log.md` 的「既有問題」（編號 P-01、P-02…），在 ⓒ 最終交付列出，由使用者決定「另開一項工作」或「這次一起做」
+- 規範與擴充規則的 blocking 只針對本次變更的程式碼與資源；本次變更讓既有問題變嚴重時，才算 blocking
+- 需求深度（`requirements-analysis.md` 的 Minimal／Standard／Comprehensive）預設最高用到 **Standard**；只有使用者指定，或從 0 到 1 建立新系統時才用 Comprehensive
 
 需求明確、只動 1–2 個檔案、沒有架構或資料變更時（例如 hello.js），PM 可以：
 

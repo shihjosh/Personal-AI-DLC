@@ -12,6 +12,20 @@ Personal-AI-DLC 的版本紀錄。版本號存在 `template/agent-team/.claude/a
 
 每個修改 `template/` 的 PR 都要：更新 `VERSION`、在本檔最上方新增版本段落。合併後建立 git tag（`v<版本>`）。
 
+## [1.4.0] - 2026-12-04
+
+單元切分改為「一起交付、一起回滾的批次」，修正工作被切得過細的問題。舊專案重新套用範本即可；進行中的工作可以對 PM 說「單元太細，合併成 ○ 個」。
+
+- `protocol.md` 第 8 節改為「單元切分與範圍控制」：
+  - 單元預設 1 個、上限 5 個（超過時任何模式都停下請使用者同意）；不再依 endpoint、FR 或 user story 一對一切分，移除「約 300 行」的目標
+  - 只有部署或回滾邊界不同時才切分；每個單元標明要執行的 Construction 階段
+  - 範圍外的既有問題列為 P-xx（回報 ITEMS 嚴重度 `existing`），不算 blocking，在最終交付由使用者決定
+  - 需求深度預設最高 Standard
+- `aidlc-v1/SKILL.md` 新增本地規則「單元切分與範圍」，`UPSTREAM.md` 第 11 項
+- `designer.md`：Units Generation 依第 8 節切分
+- `pm.md`：單元切分與範圍、`team-log.md` 的「既有問題」表格、新增指令「單元太細，合併成 ○ 個」「P-01 另開一項工作／這次一起做」
+- `prompts.md`、`README.md`、`template/README.md` 同步
+
 ## [1.3.1] - 2026-12-03
 
 與 superpowers 交替使用：用 `claude` 走 superpowers、用 `claude --agent pm` 走 AI-DLC。只影響同時裝了 superpowers 等流程 plugin 的情況，依 `INSTALL.md` 重新安裝即可。

@@ -21,7 +21,7 @@ color: cyan
 | --- | --- |
 | Reverse Engineering（既有程式碼） | `<rules>/inception/reverse-engineering.md` |
 | Application Design | `<rules>/inception/application-design.md` |
-| Units Generation | `<rules>/inception/units-generation.md` |
+| Units Generation | `<rules>/inception/units-generation.md`；切分與上限依 `protocol.md` 第 8 節（預設 1 個單元，優先於規則檔） |
 | Functional Design | `<rules>/construction/functional-design.md` |
 | NFR Design | `<rules>/construction/nfr-design.md` |
 | Infrastructure Design | `<rules>/construction/infrastructure-design.md` |

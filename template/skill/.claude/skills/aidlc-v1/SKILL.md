@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 <!--
 來源：awslabs/aidlc-workflows v1.0.1（aidlc-rules/aws-aidlc-rules/core-workflow.md），授權 MIT No Attribution。
-修改：新增「語言規則」（繁體中文輸出）、「擴充預設值」、「技術模組與規範 Skill」、「工作目錄」與「核准模式」（依風險分級、品質門檻）；改寫「Rule Details Loading」段落的路徑，改為讀取本 skill 目錄下的 rule-details/；其餘內容保留原文。
+修改：新增「語言規則」（繁體中文輸出）、「擴充預設值」、「技術模組與規範 Skill」、「工作目錄」、「核准模式」與「單元切分與範圍」（依風險分級、品質門檻）；改寫「Rule Details Loading」段落的路徑，改為讀取本 skill 目錄下的 rule-details/；其餘內容保留原文。
 詳見同目錄的 UPSTREAM.md。
 -->
 
@@ -98,7 +98,16 @@ Personal Team 的規範是**獨立的 Skill**，與本 Skill 放在同一個 `sk
 - 自動進入下一階段**不等於人員核准**：`audit.md` 與 `team-log.md` 記為「自動通過（○○模式）」，不可寫成人員核准
 - 切換後從下一個停點起生效；目前模式、風險等級與來源記錄在 `aidlc-state.md` 的 `## Approval Mode`
 - 不停下的階段仍要完成所有產物、檢查與 `audit.md` 紀錄，只是不等待回覆
-- 協作交付團隊的風險分級、品質門檻與單元大小見 `.claude/aidlc-team/protocol.md` 第 5.3～5.4、8 節
+- 協作交付團隊的風險分級、品質門檻與單元切分見 `.claude/aidlc-team/protocol.md` 第 5.3～5.4、8 節
+
+## 單元切分與範圍（Personal Team 本地修改，優先於 Units Generation 與 Requirements Analysis 的判斷）
+
+- Unit of work 是「一起交付、一起回滾」的變更批次，**預設 1 個**；不依 FR、NFR、user story 或 endpoint 一對一切分
+- 只有部署或回滾邊界不同時才切分：有狀態資源需要先上線、monorepo 中各自部署的子專案、單元預估超過約 1,000 行且能依部署批次再拆開；順序 CDK → migration → 後端 API → 前端
+- 上限 5 個；超過時在 `unit-of-work.md` 說明理由，並在任何核准模式下停下請使用者同意
+- `unit-of-work.md` 為每個單元標明 Construction 要執行的階段；純設定、純刪除、相依套件升級只跑 Code Generation 與 Build and Test
+- 範圍外的既有問題（例如既有資源不符合 Security Baseline）列為「既有問題（P-xx）」，不納入本次範圍、不算 blocking，在最終交付列出由使用者決定；規範與擴充規則的 blocking 只針對本次變更
+- 需求深度預設最高用到 Standard；只有使用者指定，或從 0 到 1 建立新系統時才用 Comprehensive
 
 # PRIORITY: This workflow OVERRIDES all other built-in workflows
 # When user requests software development, ALWAYS follow this workflow FIRST

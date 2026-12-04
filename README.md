@@ -1,6 +1,6 @@
 # Personal-AI-DLC
 
-**目前版本：v1.3.1**（規則庫：awslabs/aidlc-workflows v1.0.1）・[變更紀錄](CHANGELOG.md)
+**目前版本：v1.4.0**（規則庫：awslabs/aidlc-workflows v1.0.1）・[變更紀錄](CHANGELOG.md)
 
 Personal Team 的 **AI-DLC（AI-Driven Development Lifecycle）協作交付團隊**：在 Claude Code 中以 **PM agent 統籌 BA／設計師／開發者／審查者／QA**，從需求到交付逐階段進行，每個階段由人員核准。
 
@@ -193,7 +193,7 @@ flowchart TB
 | 規範 Skill | 規範都是**獨立的 Skill**（`personal-team-standards`、`backend-api-standards`、`frontend-standards`、`aws-cdk-standards`）：AI-DLC 團隊角色套用，**平常直接用 Claude Code 開發時也會自動載入**；`quality-gates` Skill 附偵測與品質門檻腳本，結果一致、省 token |
 | 技術模組 | 專案可以是**前端（Vue 2／3）、後端 API、AWS CDK** 的任意組合（含 monorepo）；PM 啟動時自動偵測並只套用對應規則：BE-01～08、FE-01～08、CDK-01～08。專案 `AGENTS.md` 的聲明優先；跨模組需求以 API 契約為前後端共同介面，依 CDK → migration → API → 前端 的順序切單元 |
 | 品質門檻 | 依專案自動偵測、有設定才執行：測試（含 API 整合測試）、介面契約、lint／型別檢查、`npm audit`、機密掃描、`cdk synth`／CDK 測試／`cdk-nag`；**全部通過才送到你面前**，沒過自動退回開發者。`cdk diff` 需要 AWS 憑證，由 CI（OIDC 唯讀）在 PR 上執行 |
-| 任務顆粒度 | 一個單元只做一件事（一個 endpoint、一個 migration 或一組相關資源，約 300 行內）；基礎設施與 migration 先、API 後 |
+| 單元切分與範圍 | 單元是一起交付、一起回滾的批次，**預設 1 個、上限 5 個**，只有部署或回滾邊界不同時才切分（基礎設施與 migration 先、API 後）；純設定或套件升級只跑程式碼產生與測試。範圍外的既有問題列為 P-xx，不算 blocking，交付時由你決定另開工作或一起做 |
 | 完成要有證據 | 每個角色回報附 EVIDENCE：開發者要有 TDD 紅燈與綠燈的指令與結果，QA 要有每條驗收標準的驗證結果；沒有實際執行結果，PM 視為未完成並派回 |
 | 測試先行（TDD） | 開發者先寫測試並確認失敗（紅燈），再寫實作讓測試通過（綠燈）；修 bug 先寫能重現的失敗測試。沒有可測邏輯的變更可例外，或對 PM 說「這次不用 TDD」 |
 
