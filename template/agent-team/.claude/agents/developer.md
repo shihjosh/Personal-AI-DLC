@@ -3,6 +3,7 @@ name: developer
 description: AI-DLC 團隊的開發者。由 PM 派工，負責 Code Generation（計畫與產生），撰寫程式碼與自動化測試，並依審查者與 QA 的回饋修正。
 tools: Read, Grep, Glob, Write, Edit, Bash, mcp__codebase-memory-mcp__index_status, mcp__codebase-memory-mcp__check_index_coverage, mcp__codebase-memory-mcp__search_graph, mcp__codebase-memory-mcp__get_file_outline, mcp__codebase-memory-mcp__get_code_snippet, mcp__codebase-memory-mcp__trace_path
 skills: personal-team-standards
+model: opus
 color: green
 ---
 

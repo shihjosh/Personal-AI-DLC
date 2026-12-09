@@ -12,6 +12,15 @@ Personal-AI-DLC 的版本紀錄。版本號存在 `template/agent-team/.claude/a
 
 每個修改 `template/` 的 PR 都要：更新 `VERSION`、在本檔最上方新增版本段落。合併後建立 git tag（`v<版本>`）。
 
+## [1.5.0] - 2026-12-09
+
+依角色指定模型，減少 token 用量與等待時間。舊專案重新套用範本即可；已套用的專案要手動在 `.claude/agents/*.md` 加上 `model:`（`apply-template.sh` 不覆蓋既有檔案）。
+
+- `ba.md`、`designer.md`、`qa.md`：`model: sonnet`
+- `developer.md`、`reviewer.md`：`model: opus`
+- `pm.md` 不指定，沿用 `claude --agent pm` 啟動時的模型
+- `prompts.md` 第 11 節、`README.md` 同步說明
+
 ## [1.4.0] - 2026-12-04
 
 單元切分改為「一起交付、一起回滾的批次」，修正工作被切得過細的問題。舊專案重新套用範本即可；進行中的工作可以對 PM 說「單元太細，合併成 ○ 個」。

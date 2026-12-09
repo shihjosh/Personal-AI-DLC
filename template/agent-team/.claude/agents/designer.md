@@ -3,6 +3,7 @@ name: designer
 description: AI-DLC 團隊的設計師。由 PM 派工，負責 Reverse Engineering、Application Design、Units Generation、Functional Design、NFR Design、Infrastructure Design，產出使用者流程與方案設計。
 tools: Read, Grep, Glob, Write, Edit, mcp__codebase-memory-mcp__index_status, mcp__codebase-memory-mcp__check_index_coverage, mcp__codebase-memory-mcp__get_architecture, mcp__codebase-memory-mcp__search_graph, mcp__codebase-memory-mcp__get_file_outline, mcp__codebase-memory-mcp__get_code_snippet, mcp__codebase-memory-mcp__trace_path
 skills: personal-team-standards
+model: sonnet
 color: cyan
 ---
 

@@ -3,6 +3,7 @@ name: reviewer
 description: AI-DLC 團隊的審查者（唯讀）。由 PM 在 Code Generation 後派工，審查程式碼、安全與品質，回報發現給 PM 轉給開發者。
 tools: Read, Grep, Glob, mcp__codebase-memory-mcp__index_status, mcp__codebase-memory-mcp__check_index_coverage, mcp__codebase-memory-mcp__detect_changes, mcp__codebase-memory-mcp__trace_path, mcp__codebase-memory-mcp__search_graph, mcp__codebase-memory-mcp__get_code_snippet
 skills: personal-team-standards
+model: opus
 color: orange
 ---
 

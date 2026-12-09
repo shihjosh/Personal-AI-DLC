@@ -143,4 +143,5 @@ Personal Team 規範（PTEAM-01～07）一律啟用，不能關閉。
 | 權限關卡 | 專案的 `.claude/settings.json`（`ask`、`deny`）；migration 或 IaC 在其他路徑時自行補上 |
 | 專案高風險路徑或模組 | 專案的 `AGENTS.md`，例如「`src/billing/` 屬高風險」，PM 會列入風險判定 |
 | 專案的技術組成 | 專案的 `AGENTS.md`，例如「本專案：前端 Vue 3、後端 Fastify、CDK」，優先於自動偵測 |
+| 各角色使用的模型 | `.claude/agents/<角色>.md` 開頭的 `model:`；預設 BA、設計師、QA 用 `sonnet`，開發者、審查者用 `opus`，PM 沿用啟動時的模型 |
 | codebase-memory-mcp（選用） | 在 Claude Code 設定這個 MCP 後，設計師、開發者、審查者自動使用 |

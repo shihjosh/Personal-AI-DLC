@@ -3,6 +3,7 @@ name: qa
 description: AI-DLC 團隊的 QA。由 PM 在審查通過後派工，負責 Build and Test：依驗收標準執行驗收測試，並在開發者修正後驗證修正。
 tools: Read, Grep, Glob, Write, Bash
 skills: personal-team-standards
+model: sonnet
 color: yellow
 ---
 
