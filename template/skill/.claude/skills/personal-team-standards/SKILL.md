@@ -6,7 +6,7 @@ description: >-
 
 # Personal Team 規範（PTEAM-01～07）
 
-> 所有 Personal Team 專案一律適用。AI-DLC 協作交付團隊的每個角色都會預先載入；平常用 Claude Code 開發時也會依描述自動套用。
+> 所有 Personal Team 專案一律適用。AI-DLC v2 的 `personal-team` plugin 會要求開發、審查與 QA agent 讀取本規範；平常用 Claude Code 開發時也會依描述自動套用。
 
 ## Overview
 
@@ -20,7 +20,7 @@ description: >-
 
 1. 在階段完成訊息中以「Personal Team 規範檢查」段落列出規則 ID 與說明
 2. 未解決前不得提供「繼續下一階段（Continue to Next Stage）」選項，只能提供「要求修改（Request Changes）」並說明需要改什麼
-3. 在 AI-DLC 工作目錄的 `audit.md`（`aidlc-docs/<工作>/audit.md`）記錄規則 ID、說明與階段
+3. 在 AI-DLC 流程中，把規則 ID、說明與階段寫進該階段產物的「Personal Team 規範檢查」段落（AI-DLC v2 的 audit 由 hooks 自動記錄）
 
 不適用的規則（例如專案沒有 AWS 資源時的 PTEAM-02）在檢查摘要標示 **N/A**，不算 blocking finding。
 
@@ -65,7 +65,7 @@ description: >-
 
 ## Rule PTEAM-04：機密不進程式碼與 repo
 
-**Rule**：密碼、API key、token、憑證等機密不得寫入程式碼、設定檔或 `aidlc-docs/`。
+**Rule**：密碼、API key、token、憑證等機密不得寫入程式碼、設定檔、AI-DLC 紀錄（`aidlc/`）或舊版的 `aidlc-docs/`。
 
 **Verification**：
 - 機密由 AWS Secrets Manager 或 SSM Parameter Store 提供，或於 CI 以 GitHub Secrets 注入

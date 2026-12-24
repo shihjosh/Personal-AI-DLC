@@ -13,33 +13,41 @@
 ## Repo 定位
 
 - 導入 AWS AI-DLC（[awslabs/aidlc-workflows](https://github.com/awslabs/aidlc-workflows)）的**主要開發專案**，不是拋棄式測試 repo
-- 本 repo 的 AI-DLC 是**協作交付團隊**（依《AI-DLC：協作交付團隊》圖：人員 ↔ PM agent → BA／設計師／開發者／審查者／QA，三條回饋迴圈經 PM 轉送）；修改時要維持與圖的架構一致
-- `template/skill/.claude/skills/aidlc-v1/` 是團隊的**流程規則庫**，不單獨使用；規範 Skill（`*-standards`）與 `quality-gates` 在 AI-DLC 流程內外都可使用
+- 自 v2.0.0 起以**上游 AI-DLC v2 為準**：流程、agent、stage、state 與 audit 都由上游提供，本 repo **不修改上游檔案**；v1 的「PM＋5 個角色」已移除，不要加回
+- Personal Team 的客製分兩種：
+  - **流程規則**：寫成 AI-DLC v2 plugin（`plugin/personal-team/`），用 `memory/rules.md`、`memory/phases/<phase>.md` 與 `contributions/`（只能新增，不能覆蓋上游）
+  - **規範**：獨立的 Claude Code Skill（`template/skill/.claude/skills/<名稱>-standards/`），AI-DLC 內外都可使用
 - 專案說明見 `README.md`；導入評估與決策過程記錄在 Obsidian vault 的 AI-DLC 專案，不放在本 repo
 
 ## Branch 規則
 
 - `main` 只放確定採用的內容
-- 範本的試用與實驗一律在 `trial/*` branch 進行；**決定採用前不 merge 進 `main`**
+- 試用與實驗一律在 `trial/*` branch 進行；**決定採用前不 merge 進 `main`**
 - 試用結束後刪除 `trial/*` branch 即可清除
+
+## Plugin（`plugin/personal-team/`）
+
+- 格式依上游 [Authoring a Plugin](https://github.com/awslabs/aidlc-workflows/blob/main/docs/harness-engineering/10-authoring-a-plugin.md)；`plugin.json` 的 `contributes` 只能用上游規定的標準路徑
+- rules 不可寫 `## Guard Policy` 或 `Mode:`、`Methodology:`、`Ordering:` 等設定行（plugin 只能提供規則，不能鎖設定）
+- contributions 的 anchor 對應上游 stage 的 `### Step <n>`；上游改了步驟編號時要同步調整
+- 新增的 artifact、agent、scope、sensor 一律加 `personal-team-` 前綴
+- `dist/` 是 `aidlc plugin build` 的輸出，不進 git
+- 可以用腳本穩定完成的工作（偵測、檢查、執行門檻）放進 Skill 的 `scripts/`，不要讓模型每次重新推導
 
 ## 範本（`template/`）
 
-- `template/` 是套用到各專案的團隊範本，修改一律走 PR
-- `template/skill/.claude/skills/aidlc-v1/`：v1 Skill（流程規則庫）。`rule-details/` 內的上游檔案保留原文不修改；流程客製寫在 `SKILL.md` 開頭的本地規則，並記錄在 `UPSTREAM.md`
-- **規範一律做成獨立的 Skill**（`template/skill/.claude/skills/<名稱>-standards/SKILL.md`），寫好 `description` 讓平常開發也能自動載入；不要把規範放進 `aidlc-v1/rule-details/`。新增技術模組時同步更新 `quality-gates/scripts/detect-modules.sh`、`quality-gates/SKILL.md`、`aidlc-v1/SKILL.md` 的「技術模組與規範 Skill」與 `protocol.md` 第 5.5 節的對照表
-- 可以用腳本穩定完成的工作（偵測、檢查、執行門檻）放進 Skill 的 `scripts/`，不要讓模型每次重新推導
-- `template/skill/.claude/settings.json`：權限關卡。`ask` 只列**高風險路徑**（migration、SQL、IaC、workflow、auth、`.env`），一般程式碼交給品質門檻；`deny` 禁止本機部署與強制推送。不要把 `.md` 加入 `ask`（`aidlc-docs/` 需要自由寫入）
-- AI-DLC 紀錄採**一項工作一個目錄**（`aidlc-docs/<YYMMDD>-<label>/`，見 `protocol.md` 第 2.2 節）：修改角色或本地規則時，紀錄與產物路徑寫成 `<work>/...`，逆向工程寫 `aidlc-docs/_shared/reverse-engineering/`，不要寫回單一的 `aidlc-docs/`
-- `template/agent-team/.claude/`：協作交付團隊（PM + BA／設計師／開發者／審查者／QA subagents），角色規則依賴 v1 Skill；共用協定放 `aidlc-team/protocol.md`，不放進 `agents/`
-- 根目錄的 `.claude/`、`aidlc-docs/` 只會出現在 `trial/*` branch，不要 merge 進 `main`
-- `template/agent-team/.claude/aidlc-team/prompts.md` 是使用者的操作提示詞速查表：新增或修改使用者可以下的指令、可調整的設定（模式、預設值、開關）時，必須同步更新這份文件與 `pm.md` 的「使用者可以下的指令」
-- `scripts/apply-template.sh` 只套用協作交付團隊（`agent-team/` + `skill/`）；修改本地規則時，`SKILL.md` 與 `protocol.md` 要一起改
+- `template/` 是套用到各專案的規範 Skill 與權限關卡，修改一律走 PR
+- **規範一律做成獨立的 Skill**（`template/skill/.claude/skills/<名稱>-standards/SKILL.md`），寫好 `description` 讓平常開發也能自動載入。新增技術模組時同步更新 `quality-gates/scripts/detect-modules.sh`、`quality-gates/SKILL.md`、`plugin/personal-team/memory/rules.md` 的「Personal Team 規範」表格
+- `template/skill/.claude/settings.json`：權限關卡。`ask` 只列**高風險路徑**（migration、SQL、IaC、workflow、auth、`.env`），一般程式碼交給品質門檻；`deny` 禁止本機部署與強制推送。不要把 `.md` 加入 `ask`（`aidlc/` 需要自由寫入）
+- 根目錄的 `.claude/`、`aidlc/` 只會出現在 `trial/*` branch，不要 merge 進 `main`
+- `PROMPTS.md` 是使用者的操作提示詞速查表：新增或修改使用者可以下的指令、可調整的設定時，必須同步更新
+- `scripts/apply-template.sh` 只套用 `template/skill/`；AI-DLC v2 由 `aidlc config` 安裝
 
 ## 版本
 
-- 版本號只有一份：`template/agent-team/.claude/aidlc-team/VERSION`（SemVer，規則見 `CHANGELOG.md`）
-- 修改 `template/` 的 PR 必須同時更新 `VERSION`、在 `CHANGELOG.md` 最上方新增版本段落，並更新 `README.md` 開頭的「目前版本」
+- 版本號只有一份：`plugin/personal-team/.aidlc-plugin/plugin.json` 的 `version`（SemVer，規則見 `CHANGELOG.md`）
+- 修改 `plugin/` 或 `template/` 的 PR 必須同時更新 `version`、在 `CHANGELOG.md` 最上方新增版本段落，並更新 `README.md` 開頭的「目前版本」
+- 需要的上游版本寫在 `plugin.json` 的 `dependencies`（`core@>=x.y.z`），只寫實際測過的版本
 - 合併後建立 git tag `v<版本>`
 
 ## 溝通與 Git 慣例

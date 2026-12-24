@@ -1,16 +1,57 @@
 # Changelog
 
-Personal-AI-DLC 的版本紀錄。版本號存在 `template/agent-team/.claude/aidlc-team/VERSION`，套用範本時會一併複製到專案的 `.claude/aidlc-team/VERSION`。
+Personal-AI-DLC 的版本紀錄。版本號存在 `plugin/personal-team/.aidlc-plugin/plugin.json` 的 `version`（v1.x 存在 `template/agent-team/.claude/aidlc-team/VERSION`）。
 
 ## 版本規則（SemVer）
 
 | 變更 | 版本 | 例子 |
 | --- | --- | --- |
-| **MAJOR**：已套用的專案需要調整才能繼續使用 | `2.0.0` | 角色或停點結構改變、`aidlc-state.md` 格式不相容、移除規則 |
+| **MAJOR**：已套用的專案需要調整才能繼續使用 | `2.0.0` | 改用不相容的上游版本、移除規則、plugin 結構改變 |
 | **MINOR**：新增或改變行為，舊專案重新套用即可 | `1.1.0` | 新增規則、門檻、角色能力；調整預設值 |
 | **PATCH**：不改變行為 | `1.0.1` | 錯字、說明文字、文件 |
 
-每個修改 `template/` 的 PR 都要：更新 `VERSION`、在本檔最上方新增版本段落。合併後建立 git tag（`v<版本>`）。
+每個修改 `plugin/` 或 `template/` 的 PR 都要：更新 `plugin.json` 的 `version`、在本檔最上方新增版本段落。合併後建立 git tag（`v<版本>`）。
+
+## [2.1.0] - 2026-12-24
+
+Claude Code 啟動時顯示的 AI-DLC 公告改為繁體中文。已套用的專案重跑 `apply-template.sh` 即可。
+
+- `template/skill/.claude/settings.json` 新增 `companyAnnouncements`：繁體中文的階段、stage 縮寫、流程範本（scope，加上「適用」欄並依工作大小排序）、流程與提示
+- `apply-template.sh`：專案的 `companyAnnouncements` 沒有設定或仍是 AI-DLC 的英文預設時換成繁體中文版，自訂過的不動；AI-DLC 之後執行 `aidlc config` 會保留這個值
+- `INSTALL.md`、`template/README.md` 同步說明
+
+## [2.0.0] - 2026-12-23
+
+改以上游 AI-DLC v2（awslabs/aidlc-workflows `>=2.12.0`）為準，移除 v1 的「PM＋5 個角色」與規則庫，Personal Team 的客製改成 v2 plugin。**已套用的專案要依 `INSTALL.md`「從 v1 升級」重新設定。**
+
+### 移除
+
+- `template/agent-team/`：PM、BA、設計師、開發者、審查者、QA agent，`protocol.md`、`prompts.md`、`VERSION`
+- `template/skill/.claude/skills/aidlc-v1/`：上游 v1.0.1 規則庫與本地規則（語言、工作目錄、擴充預設值、技術模組、核准模式、單元切分）
+- 工作目錄 `aidlc-docs/<YYMMDD>-<label>/`：改用 v2 的 `aidlc/spaces/<space>/intents/`
+- 依風險的核准模式（自動／標準／強化／嚴格）：改用 v2 的 scope 與 `--plan-approval`、`--guard-policy` 等設定
+- 擴充預設值（Security 啟用）：改由 v2 的 devsecops agent 與 scope 決定
+
+### 新增：`plugin/personal-team/`
+
+- `memory/rules.md`（所有 stage）：繁體中文、Personal Team 規範與技術模組、範圍控制（既有問題 P-xx）、完成要有證據、測試先行、與 superpowers 共存
+- `memory/phases/inception.md`：需求要寫介面與可測的驗收標準、深度預設最高 Standard、高風險標示、單元切分（預設 1 個、上限 5 個）
+- `memory/phases/construction.md`：資料模型與 AWS 資源變更清單、審查清單、品質門檻
+- `contributions/agents/`：developer、architecture-reviewer、quality agent 開始工作前讀取規範 Skill
+- `contributions/construction/build-and-test.md`：Step 9a 執行 `run-quality-gates.sh`，未過就修正重跑，3 輪仍失敗才交給人員
+
+### 變更
+
+- `scripts/apply-template.sh`：只套用規範 Skill 與 `quality-gates`，並把權限關卡**合併**進 `aidlc config` 產生的 `.claude/settings.json`（需要 Node.js）
+- 新增 `scripts/build-plugin.sh`：`aidlc plugin validate` + `aidlc plugin build claude`
+- 新增 `PROMPTS.md`：v2 的操作提示詞速查表，含 v1 角色與 v2 agent、模型設定的對照
+- `personal-team-standards`：違規紀錄改寫在階段產物，機密規則涵蓋 `aidlc/`
+- `INSTALL.md`、`README.md`、`template/README.md`、`AGENTS.md` 改寫為 v2 架構；`INSTALL.md` 說明 plugin 安裝範圍選 local、v1 與 v2 專案並存、從 v1 升級的步驟，以及安裝時常見的訊息（PATH、lock、Setup check、MCP server）
+
+### 未驗證
+
+- plugin 尚未在實際專案組合與執行；`build-plugin.sh`、`apply-template.sh` 的合併尚未實測
+- `aidlc config models --model` 是否接受 `sonnet`／`opus` 別名
 
 ## [1.5.0] - 2026-12-09
 

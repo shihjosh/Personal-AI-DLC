@@ -1,253 +1,247 @@
-# 安裝與重新安裝
+# 安裝與升級
 
-把 AI-DLC 協作交付團隊裝進你的專案。**不需要安裝任何程式**，只是把範本檔案複製到專案的 `.claude/` 資料夾。
+Personal-AI-DLC v2 由三部分組成，依序安裝：
 
-- 需要：已安裝並登入的 [Claude Code](https://code.claude.com/)、Git
-- 以下指令都在**專案目錄裡**執行（先 `cd` 到你的專案）
-- 範本下載一次即可：Windows 放在 `C:\src\Personal-AI-DLC`，Ubuntu 放在 `~/work/Personal-AI-DLC`
-- 每個專案**第一次**啟動 Claude Code 時要接受「信任這個資料夾」對話框（見 [第一次啟動](#第一次啟動接受信任對話框)）
-
----
-
-## Windows（在專案目錄執行）
-
-Windows 有兩種終端機，**指令不能混用**：
-
-| 終端機 | 怎麼分辨 | 用哪一段 |
+| 部分 | 內容 | 怎麼裝 |
 | --- | --- | --- |
-| **Git Bash** | 提示字元是 `$`，路徑像 `/c/Users/...` | [Git Bash](#git-bash) |
-| **PowerShell** | 提示字元是 `PS C:\...>` | [PowerShell](#powershell) |
+| 1. **AI-DLC v2**（上游） | `aidlc` 指令、14 個 agent、stage、hooks | 上游安裝程式 + `aidlc config` |
+| 2. **規範 Skill 與權限關卡** | `.claude/skills/`（PTEAM／BE／FE／CDK、quality-gates）、`.claude/settings.json` 的 `ask`／`deny` | `scripts/apply-template.sh` |
+| 3. **`personal-team` plugin** | 繁體中文、規範與品質門檻接進 v2 的流程、單元切分、測試先行 | `scripts/build-plugin.sh` 建置，再用 Claude Code 的 `/plugin` 安裝 |
 
-> [!warning] 在 Git Bash 執行 `robocopy` 會失敗
-> Git Bash 會把 `\` 吃掉、把 `/E` 轉成 `E:/`，出現「錯誤 : 無效的參數 #3 : "E:/"」。在 Git Bash 請改用下方的 `apply-template.sh`。
-
-### Git Bash
-
-```bash
-# 首次安裝（範本只需下載一次；已下載過就改用 git -C /c/src/Personal-AI-DLC pull）
-git clone https://github.com/josh-giant/Personal-AI-DLC.git /c/src/Personal-AI-DLC
-/c/src/Personal-AI-DLC/scripts/apply-template.sh .
-
-# 重新安裝／更新到最新版
-git -C /c/src/Personal-AI-DLC switch main && git -C /c/src/Personal-AI-DLC pull
-# settings.json 不會被覆蓋：沒有自訂過就先刪除再套用，讓新版的 allow／ask／deny 一起生效；有自訂就手動合併這三個清單
-# rm .claude/settings.json
-rm -rf .claude/agents .claude/aidlc-team .claude/skills/{aidlc-v1,personal-team-standards,backend-api-standards,frontend-standards,aws-cdk-standards,quality-gates}
-/c/src/Personal-AI-DLC/scripts/apply-template.sh .
-
-# 啟動
-CLAUDE_CODE_FORK_SUBAGENT=0 claude --agent pm
-```
-
-舊版裝在使用者層級的 Skill：`rm -rf ~/.claude/skills/aidlc-v1`
-
-### PowerShell
-
-#### 首次安裝
-
-```powershell
-# 1. 下載範本（只需做一次；已下載過就改用 git -C C:\src\Personal-AI-DLC pull）
-git clone https://github.com/josh-giant/Personal-AI-DLC.git C:\src\Personal-AI-DLC
-
-# 2. 複製範本到目前的專案（只補上缺少的檔案，不覆蓋專案既有的檔案）
-robocopy C:\src\Personal-AI-DLC\template\skill      . /E /XC /XN /XO /NFL /NDL /NJH /NJS
-robocopy C:\src\Personal-AI-DLC\template\agent-team . /E /XC /XN /XO /NFL /NDL /NJH /NJS
-
-# 3. 確認：應該看到 agents、aidlc-team、settings.json、skills
-Get-ChildItem .claude
-```
-
-> 專案原本就有 `.claude\settings.json` 時不會被覆蓋，請手動把 `C:\src\Personal-AI-DLC\template\skill\.claude\settings.json` 的 `permissions.allow`、`ask`、`deny` 三個清單合併進去。
-
-#### 重新安裝／更新到最新版
-
-```powershell
-# 1. 更新範本
-git -C C:\src\Personal-AI-DLC switch main
-git -C C:\src\Personal-AI-DLC pull
-
-# 2. 移除專案裡的舊版（settings.json 不會被覆蓋：沒有自訂過就一併刪除，讓新版的 allow／ask／deny 生效；有自訂就手動合併）
-# Remove-Item .claude\settings.json
-Remove-Item -Recurse -Force .claude\agents, .claude\aidlc-team, .claude\skills\aidlc-v1, .claude\skills\personal-team-standards, .claude\skills\backend-api-standards, .claude\skills\frontend-standards, .claude\skills\aws-cdk-standards, .claude\skills\quality-gates -ErrorAction SilentlyContinue
-
-# 3. 重新複製
-robocopy C:\src\Personal-AI-DLC\template\skill      . /E /XC /XN /XO /NFL /NDL /NJH /NJS
-robocopy C:\src\Personal-AI-DLC\template\agent-team . /E /XC /XN /XO /NFL /NDL /NJH /NJS
-```
-
-> 曾照舊版說明把 Skill 裝在使用者層級的，請一併移除，避免出現兩個同名 Skill：
-> `Remove-Item -Recurse -Force "$env:USERPROFILE\.claude\skills\aidlc-v1" -ErrorAction SilentlyContinue`
-
-#### 啟動
-
-```powershell
-$env:CLAUDE_CODE_FORK_SUBAGENT = "0"; claude --agent pm
-```
+- 需要：已安裝並登入的 [Claude Code](https://code.claude.com/)、Git；第 2 步合併 `settings.json` 需要 Node.js（沒有時改手動合併）
+- 範本下載一次即可：Windows 放在 `C:\src\Personal-AI-DLC`，Ubuntu 放在 `~/work/Personal-AI-DLC`
+- Windows 的 `apply-template.sh` 與 `build-plugin.sh` 請在 **Git Bash** 執行
 
 ---
 
-## Ubuntu（在專案目錄執行）
+## 1. 安裝 AI-DLC v2（每台電腦一次）
 
-### 首次安裝
-
-```bash
-# 下載範本（只需做一次；已下載過就改用 git -C ~/work/Personal-AI-DLC pull）
-git clone https://github.com/josh-giant/Personal-AI-DLC.git ~/work/Personal-AI-DLC
-
-# 套用到目前的專案
-~/work/Personal-AI-DLC/scripts/apply-template.sh .
-```
-
-### 重新安裝／更新到最新版
+macOS、Linux、WSL：
 
 ```bash
-git -C ~/work/Personal-AI-DLC switch main && git -C ~/work/Personal-AI-DLC pull
-# settings.json 不會被覆蓋：沒有自訂過就先刪除再套用，讓新版的 allow／ask／deny 一起生效；有自訂就手動合併這三個清單
-# rm .claude/settings.json
-rm -rf .claude/agents .claude/aidlc-team .claude/skills/{aidlc-v1,personal-team-standards,backend-api-standards,frontend-standards,aws-cdk-standards,quality-gates}
-~/work/Personal-AI-DLC/scripts/apply-template.sh .
+curl -fsSL https://github.com/awslabs/aidlc-workflows/releases/latest/download/install.sh | sh
 ```
 
-舊版裝在使用者層級的 Skill：`rm -rf ~/.claude/skills/aidlc-v1`
+Windows PowerShell（一般權限的視窗，不要用系統管理員）：
 
-### 啟動
+```powershell
+irm https://github.com/awslabs/aidlc-workflows/releases/latest/download/install.ps1 | iex
+```
+
+裝完開一個新的終端機，確認：
 
 ```bash
-CLAUDE_CODE_FORK_SUBAGENT=0 claude --agent pm
+aidlc version
 ```
+
+- 下載完後的安裝步驟（解壓 runtime）可能要好幾分鐘，畫面沒有輸出是正常的，**不要按 Ctrl+C**；完成時會顯示 `Installed AI-DLC <版本>`。公司防毒軟體掃描檔案時會更慢
+- `WARN GitHub CLI attestation verification is unavailable`：沒有安裝 `gh`，改用 SHA-256 驗證，可以忽略
+- `aidlc: an earlier AI-DLC command stopped before it finished, so its lock was cleared.`：前一次 `aidlc` 被中斷，留下的鎖已清除，不需處理；把中斷的指令重跑一次即可
+- 想先看過腳本、或固定版本：`irm <上面的網址> -OutFile install.ps1`，看過後執行 `.\install.ps1 -Version 2.12.0`
+
+> [!warning] 找不到 `aidlc`（`command not found`）
+> 已經開著的程式不會讀到新的 PATH。單獨開的命令列視窗可以、VS Code 內建終端機不行時：用「檔案 → 結束」完全關閉 VS Code（工作管理員確認沒有殘留的 `Code.exe`），重開後**刪除舊的終端機再開新的**（VS Code 會還原舊終端機，沿用舊的 PATH）。仍然不行時，在 Git Bash 執行 `echo 'export PATH="$PATH:$LOCALAPPDATA/aidlc/bin"' >> ~/.bashrc` 後重開終端機。
+
+## 2. 建置 personal-team plugin（每台電腦一次，範本更新後重做）
+
+```bash
+git clone https://github.com/josh-giant/Personal-AI-DLC.git /c/src/Personal-AI-DLC   # Ubuntu 改成 ~/work/Personal-AI-DLC
+/c/src/Personal-AI-DLC/scripts/build-plugin.sh
+```
+
+> [!note] v2 試用期間
+> v2 還在 `trial/aidlc-v2` branch、尚未 merge 進 `main` 時，先執行 `git -C /c/src/Personal-AI-DLC switch trial/aidlc-v2` 再建置。
+
+輸出在 `plugin/personal-team/dist/claude/`（不進 git）。
+
+## 3. 設定專案（每個專案一次，在專案目錄執行）
+
+```bash
+cd <你的專案>
+aidlc config --harness claude
+aidlc doctor
+/c/src/Personal-AI-DLC/scripts/apply-template.sh .
+```
+
+- `aidlc config` 會建立 `aidlc/`、`.claude/`（agents、hooks、`settings.json` 等）、`.mcp.json`，並修改 `.gitignore`、`AGENTS.md`
+- 結尾的 `Setup check` 顯示 `Models`、`Providers` 為 `[needs]`，問 `Fix the 2 sections that need you now?` 時回答 **`n`**：Models 未設定代表沿用啟動 Claude Code 時的模型；Providers 是給 Amazon Bedrock 用的，直接用 Claude 帳號登入時不需要
+- **不想帶入上游預設的 MCP server**（`aws-mcp` 等）：改用 `aidlc config --harness claude --mcp none`
+- 在 Git Bash 執行 `aidlc config` 看起來卡住時，可能是互動提問沒有顯示：Ctrl+C 後改在 PowerShell 執行 `aidlc config --harness claude --yes --mcp none`
+- `apply-template.sh` 只補上缺少的 Skill 檔案，並把權限關卡合併進 `.claude/settings.json`（只新增，不刪除），同時把 Claude Code 啟動時的 AI-DLC 公告（`companyAnnouncements`）換成繁體中文；AI-DLC 之後更新 `settings.json` 時會保留這些項目
+- `apply-template.sh` 要在 `aidlc config` **之後**執行；之後重跑 `aidlc config` 不會把公告改回英文
+
+## 4. 安裝 plugin（在專案目錄啟動 Claude Code）
+
+```bash
+claude
+```
+
+在 Claude Code 裡輸入：
+
+```text
+/plugin marketplace add C:\src\Personal-AI-DLC\plugin\personal-team\dist\claude
+/plugin install personal-team@personal-team-plugins
+```
+
+> [!important] 安裝範圍選 **local**
+> 安裝時會問範圍，選 **Install for you, in this repo only（local scope）**：
+>
+> | 選項 | 寫在哪裡 | 為什麼不選／選 |
+> | --- | --- | --- |
+> | user scope | 使用者設定 | ❌ 你開的所有專案（包括 v1 專案）都會載入 |
+> | project scope | `.claude/settings.json`（會 commit） | ❌ marketplace 是你電腦上的路徑（`C:\src\...`），協作者沒有這個路徑，裝不起來 |
+> | **local scope** | `.claude/settings.local.json`（不進 git） | ✅ 只有你、只在這個專案 |
+>
+> 團隊每個人各自建置 plugin、各自用 local 安裝。等 plugin 改成從 GitHub 安裝後，再改用 project 讓團隊共用。已經裝在 user 範圍時，先在 `/plugin` 畫面移除再重新安裝。
+
+啟動 Claude Code 時若出現 `N new MCP servers found in this project`：建議只勾 `context7`。`aws-mcp`、`aws-serverless`、`aws-iac`、`aws-pricing` 需要本機 AWS 憑證或可能執行 AWS 操作，與「本機不放可部署憑證、部署只走 CI + OIDC」的規則衝突，需要時再用 `/mcp` 開啟。
+
+離開後重新啟動 `claude`：plugin 的 SessionStart hook 會把 plugin 組合進專案。確認：
+
+```text
+/aidlc plugin list
+/aidlc --doctor
+```
+
+## 5. 開始使用
+
+```text
+/aidlc 新增 GET /items/:id API
+```
+
+可以說的話與設定見 [`PROMPTS.md`](PROMPTS.md)。
+
+## 6. 提交專案設定
+
+把 `aidlc config` 與 `apply-template.sh` 產生的檔案用 PR 帶進專案：`aidlc/`、`.claude/`、`.gitignore`、`AGENTS.md`。`aidlc/` 裡不進 git 的檔案已由 AI-DLC 的 `.gitignore` 排除。
 
 ---
 
-## 啟動後怎麼用
+## 更新
 
-> [!note] 啟動指令的意思
-> - `claude --agent pm`：以 `pm` agent（`.claude/agents/pm.md`）當主 session 啟動，你直接和 PM 對話，由 PM 派工給其他角色；只打 `claude` 是一般的 Claude，不會派工
-> - `CLAUDE_CODE_FORK_SUBAGENT=0`：關閉 fork subagent，讓 PM 派工後**等角色做完、拿到回報**才往下；沒設時 PM 可能沒等角色完成就繼續
-> - Git Bash／Ubuntu 的 `變數=值 指令` 只對這一次指令有效；PowerShell 的 `$env:變數 = "值"; 指令` 會在**這個 PowerShell 視窗**內持續有效，關掉視窗才消失
-
-完整的可用指令與設定（核准模式、風險等級、擴充規則、TDD 等）見 [操作提示詞速查表](template/agent-team/.claude/aidlc-team/prompts.md)；套用到專案後也在 `.claude/aidlc-team/prompts.md`，或直接問 PM「有哪些指令」。
-
-輸入需求，例如「建立一個 hello.js，執行後印出 Hello」。
-
-| 情況 | 你要做的 |
+| 更新什麼 | 怎麼做 |
 | --- | --- |
-| PM 請你回答問題 | 打開它說的問題檔，在每題 `[Answer]:` 後填選項字母，存檔後回覆「完成」 |
-| 階段完成、停下等核准 | 沒問題回「繼續」；要修改就直接說明 |
-| 想知道做到哪 | 問「進度？」 |
-| 覺得停下來太多／太少 | PM 會依風險自動選模式（低風險只在最終交付停）；要覆寫就說「用自動模式」「用標準模式」「用強化模式」或「用嚴格模式」 |
-| 寫高風險檔案時跳出權限確認（migration、`infra/`、`cdk/`、`auth/` 等） | 確認內容後按「允許」（對話中的「核准」不等於寫檔權限）；一般程式碼不會詢問 |
-| 中斷後要繼續 | 重新啟動（Git Bash／Ubuntu：`CLAUDE_CODE_FORK_SUBAGENT=0 claude --agent pm`；PowerShell 見上方「啟動」），說「從上次繼續」；PM 依 `aidlc-docs/.active` 接續那項工作 |
-| 要同時做另一項工作 | 「開新工作：<需求>」；之後用「列出工作」「切換到 ○○」在工作之間切換（切換前先 commit） |
+| AI-DLC v2 | `aidlc update`，再到各專案執行 `aidlc config --harness claude`；之後在 Claude Code 執行 `/aidlc plugin sync` |
+| Personal-AI-DLC | `git -C /c/src/Personal-AI-DLC pull`，重跑 `build-plugin.sh`；在 Claude Code 執行 `/plugin marketplace update personal-team-plugins`，重新啟動 `claude` |
+| 規範 Skill | 刪除專案的 `.claude/skills/{personal-team-standards,backend-api-standards,frontend-standards,aws-cdk-standards,quality-gates}` 後重跑 `apply-template.sh` |
 
-## 第一次啟動：接受信任對話框
+> [!note] AI-DLC 版本
+> plugin 宣告需要 AI-DLC `>=2.12.0`。上游大約每月一版，可能有破壞性變更；升級 AI-DLC 後先跑 `/aidlc --doctor` 確認 plugin 仍正常組合。
 
-每個專案**第一次**在該專案啟動 Claude Code 時，會出現「是否信任這個資料夾」的對話框，請選擇信任。之後 `.claude/settings.json` 的 `allow` 規則才會生效，偵測與品質門檻腳本（`quality-gates`）才能免確認執行；沒有信任時，PM 會改用人工判斷，QA 跑門檻時會一直要求確認。
+## 從 v1（PM＋5 個角色）升級
 
-## 確認裝好了
+v2 不沿用 v1 的團隊與紀錄格式，也不能接續 v1 進行到一半的工作。以下在 **Git Bash** 執行，範本放在 `C:\src\Personal-AI-DLC`（Ubuntu 把 `/c/src/` 換成 `~/work/`）。
 
-- PM 的第一則回覆是**繁體中文**的歡迎訊息，說明偵測到的技術模組；輸入需求後開始派工（既有專案先由設計師做逆向工程，再由 BA 做需求分析）
-- 專案的 `.claude/` 有 `agents`、`aidlc-team`、`settings.json`、`skills` 四項
-- 輸入第一個需求後，出現 `aidlc-docs/<YYMMDD>-<label>/`（這項工作的紀錄）與 `aidlc-docs/.active`、`.gitignore`、`.gitattributes`
-- 版本：歡迎訊息第一行顯示「Personal-AI-DLC v…」，或查看 `.claude/aidlc-team/VERSION`；和 Personal-AI-DLC repo 的 [`CHANGELOG.md`](CHANGELOG.md) 最新版本不同時，照上方「重新安裝」更新
+### 0. 升級前
 
-## 舊專案導入
+- 進行中的 v1 工作先用 `claude --agent pm` 完成
+- 專案的變更都已 commit
 
-已經有程式碼的專案，套用範本後**先確認專案目前的品質基準**再開始第一個需求。PM 要等品質門檻全部通過才交付；專案原本就有失敗的測試、lint 錯誤或 `npm audit` 高風險弱點時，第一個需求會一直被退回開發者，即使問題和需求無關。
-
-### 1. 開 branch、安裝套件
+### 1. 準備範本、安裝 AI-DLC v2、建置 plugin（每台電腦一次）
 
 ```bash
-git switch -c chore/aidlc-setup
-npm ci
+git -C /c/src/Personal-AI-DLC switch main
+git -C /c/src/Personal-AI-DLC pull
 ```
 
-- 沒有 `node_modules` 時，品質門檻會把整個子專案標 N/A，等於沒檢查；monorepo 的每個子專案都要安裝
-- 接著依上方步驟套用範本，第一次啟動時接受信任對話框
+v2 尚未 merge 進 `main` 時，把 `main` 換成 `trial/aidlc-v2`。
 
-### 2. 先跑一次品質門檻
-
-用一般的 `claude`（**不要**加 `--agent pm`）啟動，說「偵測這個專案的技術模組，然後跑品質門檻」。
-
-| 結果 | 處理 |
-| --- | --- |
-| 全部 PASS 或 N/A | 進下一步 |
-| 有 FAIL（既有測試失敗、lint 錯誤、弱點） | 先修好；暫時不修的，在專案 `AGENTS.md` 註明為已知問題，否則 PM 每次都會卡住 |
-| `cdk synth` 因 AWS 查詢或憑證失敗 | 環境限制，QA 會標 N/A，不影響交付 |
-| 技術模組偵測不對 | 在下一步的 `AGENTS.md` 寫清楚 |
-
-### 3. 在專案 `AGENTS.md` 寫專案設定（建議）
-
-沒有這個檔案就新建。PM 以這裡的聲明優先於自動偵測：
-
-```markdown
-## AI-DLC 專案設定
-- 本專案：後端 Fastify（`api/`）、前端 Vue 3（`web/`）、CDK（`infra/`）
-- 高風險：`src/billing/`、`api/src/auth/`
-- 測試指令：`npm test`（在各子專案目錄執行）
-```
-
-migration 或 IaC 不在 `migrations/`、`infra/`、`cdk/` 等預設路徑時，把實際路徑補進 `.claude/settings.json` 的 `ask`，寫入前才會跳出確認。
-
-### 4. 第一個需求挑小的、低風險的
-
-啟動 PM，先確認歡迎訊息中的技術模組正確，再給小需求，例如「幫 GET /health 補整合測試」。
-
-既有專案第一次跑流程時，PM 會**先派設計師做逆向工程**，產出 `aidlc-docs/_shared/reverse-engineering/`（架構、元件清單等）：
-
-- 比較花時間與 token，但只做一次；之後的需求都沿用這份分析，程式碼變動很大、分析過時時才會重做
-- 交付前看一下分析是否正確；理解錯了，之後每個需求都會跟著錯，直接告訴 PM 哪裡要修正
-
-### 5. `aidlc-docs/` 的保存
-
-- 每項工作有自己的目錄 `aidlc-docs/<YYMMDD>-<label>/`，逆向工程在 `aidlc-docs/_shared/`，全部 commit 進 git；PR 中預設折疊（`aidlc-docs/.gitattributes`）
-- `aidlc-docs/.active`（目前在做哪一項）不進 git，PM 會建立 `aidlc-docs/.gitignore` 排除它
-- 開始新的一項工作：對 PM 說「開新工作：<需求>」，不需要改名備份
-- 從 v1.2.0 以前升級：舊的單一 `aidlc-docs/` 會在 PM 啟動時提議搬到 `aidlc-docs/<日期>-legacy/` 與 `_shared/`，同意即可
-
-## 平常開發也套用規範（選擇性）
-
-規範是獨立的 Skill，套用到專案後，**平常直接用 Claude Code（不經 PM）開發時也會自動載入**。想讓沒有套用 AI-DLC 的專案也適用，把規範 Skill 複製到使用者層級。
-
-> [!note] 使用者層級與專案層級二擇一
-> 兩邊都有時會出現兩個同名 Skill（上方「重新安裝」要移除舊版使用者層級 Skill 也是這個原因）。建議：有套用 AI-DLC 的專案用專案層級；只有沒套用的專案需要時才複製到使用者層級，並在更新範本時一起更新，避免兩邊版本不一致。
+依上面的[第 1 步](#1-安裝-ai-dlc-v2每台電腦一次)安裝 AI-DLC v2，開新的終端機確認 `aidlc version`，再建置 plugin：
 
 ```bash
-# Git Bash（Windows）
-cp -r /c/src/Personal-AI-DLC/template/skill/.claude/skills/{personal-team-standards,backend-api-standards,frontend-standards,aws-cdk-standards,quality-gates} ~/.claude/skills/
-
-# Ubuntu
-cp -r ~/work/Personal-AI-DLC/template/skill/.claude/skills/{personal-team-standards,backend-api-standards,frontend-standards,aws-cdk-standards,quality-gates} ~/.claude/skills/
+/c/src/Personal-AI-DLC/scripts/build-plugin.sh
 ```
 
-```powershell
-# PowerShell
-$src = "C:\src\Personal-AI-DLC\template\skill\.claude\skills"
-New-Item -ItemType Directory -Force "$env:USERPROFILE\.claude\skills" | Out-Null
-"personal-team-standards","backend-api-standards","frontend-standards","aws-cdk-standards","quality-gates" | ForEach-Object { Copy-Item -Recurse -Force "$src\$_" "$env:USERPROFILE\.claude\skills\" }
+### 2. 在專案開升級用的 branch
+
+```bash
+cd <你的專案>
+git switch -c chore/aidlc-v2
 ```
+
+### 3. 移除 v1
+
+```bash
+rm -f .claude/agents/{pm,ba,designer,developer,reviewer,qa}.md
+rm -rf .claude/aidlc-team .claude/skills/aidlc-v1
+rm -rf ~/.claude/skills/aidlc-v1   # 以前裝在使用者層級時
+```
+
+- 舊的 `aidlc-docs/` 保留當作歷史紀錄，v2 不會讀取，也不會搬移；新工作記在 `aidlc/spaces/<space>/intents/`
+- 規範 Skill 與 `settings.json` 的權限關卡沿用，不需要移除
+
+### 4. 設定 v2 並套用規範
+
+```bash
+aidlc config --harness claude
+aidlc doctor
+/c/src/Personal-AI-DLC/scripts/apply-template.sh .
+```
+
+規範 Skill 顯示 `SKIP`（已存在）、`settings.json` 顯示 `MERGE`（啟動公告：改為繁體中文）都是正常的。
+
+### 5. 安裝 plugin（local 範圍）
+
+啟動 `claude`，輸入：
+
+```text
+/plugin marketplace add C:\src\Personal-AI-DLC\plugin\personal-team\dist\claude
+/plugin install personal-team@personal-team-plugins
+```
+
+安裝時選 **Install for you, in this repo only（local scope）**（原因見第 4 步）；出現 MCP server 選擇時只勾 `context7`。
+
+### 6. 重新啟動並確認
+
+`/exit` 離開後重新啟動 `claude`，輸入：
+
+```text
+/aidlc plugin list
+/aidlc --doctor
+```
+
+`plugin list` 看到 `personal-team` 已啟用，doctor 沒有 error。
+
+### 7. 試跑小需求
+
+```text
+/aidlc bugfix 修正 <一個小問題>
+```
+
+確認：回答與文件是繁體中文、開發 agent 有先讀規範 Skill、Build and Test 有執行 `run-quality-gates.sh`。
+
+### 8. 提交
+
+```bash
+git add -A
+git status
+git commit -m "chore: 升級 AI-DLC v2"
+```
+
+`git status` 應該看到 `aidlc/`、`.claude/`、`.gitignore`、`AGENTS.md` 的變更與 v1 檔案的刪除；確認沒有 `.env` 等機密檔案後再 commit，依專案流程開 PR。
+
+- 啟動方式從 `claude --agent pm` 改成 `claude`，再輸入 `/aidlc <需求>`；不再需要 `CLAUDE_CODE_FORK_SUBAGENT=0`
+- **出問題時**：`git switch -` 回到原本的 branch，v1 就恢復原狀
+
+## v1 與 v2 專案並存
+
+同一台電腦可以同時有 v1 與 v2 的專案：
+
+| 項目 | 範圍 |
+| --- | --- |
+| `aidlc` 指令 | 每台電腦一份；`aidlc update` 會影響這台電腦上所有 v2 專案 |
+| `aidlc/`、`.claude/`、工作紀錄 | 每個專案各自一份 |
+| `personal-team` plugin | 裝在 local 範圍時只影響你自己的這個專案（見第 4 步） |
+
+| | v1 專案 | v2 專案 |
+| --- | --- | --- |
+| 怎麼認 | 有 `.claude/agents/pm.md`、`aidlc-docs/` | 有 `aidlc/`、`.claude/tools/` |
+| 啟動 | `claude --agent pm` | `claude`，再輸入 `/aidlc` |
+
+- 同一個專案不要同時有 v1 與 v2：升級時依「從 v1 升級」刪除 v1 的檔案
+- 使用者層級的 `~/.claude/skills/aidlc-v1` 請刪除；規範 Skill 與 `quality-gates` 放在使用者層級沒關係，v1 與 v2 都會用到
+- 在另一個專案重新安裝 v1：先 `git -C /c/src/Personal-AI-DLC checkout v1.5.0`，套用後再 `git -C /c/src/Personal-AI-DLC switch main`
 
 ## 與 superpowers 交替使用
 
-兩者用啟動方式區分，可以在同一個專案交替使用：
-
-| 想用 | 啟動 | 說明 |
-| --- | --- | --- |
-| superpowers（快速完成、debug、探索） | `claude` | `aidlc-v1` 只有輸入 `/aidlc-v1` 才會啟動，PM 與角色不會出現；規範 Skill 與權限關卡照常生效 |
-| AI-DLC（API 契約、migration、IAM 等高風險或要留紀錄的變更） | `claude --agent pm`（加上 `CLAUDE_CODE_FORK_SUBAGENT=0`） | superpowers 仍會載入（plugin 是使用者層級），PM 依 `pm.md` 規則不使用它的流程 Skill，照 AI-DLC 派工 |
-
-- 兩邊的檔案不重疊：superpowers 寫 `docs/superpowers/`、`.worktrees/`，AI-DLC 寫 `aidlc-docs/`
-- 不要在同一個 session 混用兩套流程
-- AI-DLC 有未完成的工作時改用 superpowers，下次啟動 PM 會依 `aidlc-docs/.active` 接續那項工作；不要接續就說「開新工作：<需求>」或「這項工作完成」
-- 用 superpowers 大幅修改程式碼後再用 AI-DLC：跟 PM 說「程式碼有大改，先更新逆向工程」
-- 想讓 AI-DLC 接手 superpowers 的設計：需求附上路徑，例如「依 `docs/superpowers/specs/xxx-design.md` 實作」
-- 用 PM 時如果它開始 brainstorming 或寫 superpowers 計畫，而不是派 BA：說「照 AI-DLC 流程派工」，並回報這個情況
-
-## 常見問題
-
-| 問題 | 解法 |
-| --- | --- |
-| 輸入需求後是一般 Claude 在回答，沒有派工 | 沒有用 `claude --agent pm` 啟動 |
-| PM 派工後沒等角色完成就往下 | 啟動前沒設 `CLAUDE_CODE_FORK_SUBAGENT=0` |
-| 執行 `robocopy` 出現「無效的參數 #3 : "E:/"」 | 你在 Git Bash 執行了 PowerShell 指令，改用 Git Bash 段落的 `apply-template.sh`，或改開 PowerShell |
-| PM 說找不到規則庫 | `.claude\skills\aidlc-v1` 不存在，重新執行安裝步驟 |
-| 一啟動就接著舊的需求做 | `aidlc-docs/.active` 指向那項工作；說「開新工作：<需求>」或「這項工作完成」 |
+用 `/aidlc` 開始的工作走 AI-DLC；沒有用 `/aidlc` 時照常使用 superpowers。plugin 的規則要求 AI-DLC 工作不改用 superpowers 的流程 Skill，規範 Skill 兩邊都會套用。

@@ -1,0 +1,15 @@
+{
+  "name": "personal-team",
+  "version": "2.1.0",
+  "description": "Personal Team 的 AI-DLC v2 plugin：繁體中文輸出、Personal Team 規範（PTEAM／BE／FE／CDK）、品質門檻腳本、單元切分與範圍控制、測試先行。",
+  "author": { "name": "Personal Team" },
+  "dependencies": ["core@>=2.12.0"],
+  "aidlc": {
+    "marketplace": "personal-team-plugins",
+    "rulesLevel": "team",
+    "contributes": {
+      "overlays": "contributions/",
+      "memory": "memory/"
+    }
+  }
+}
